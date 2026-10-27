@@ -10,7 +10,7 @@ Most repos suffer from an obvious lack of badges. Badgemaxxing is here to fix th
 
 ![made with: Rust](https://badgemaxxing.com/badge/v1/made_with-Rust-dea584.svg)
 ![README: black hole](https://badgemaxxing.com/unique/blackhole.svg)
-![prompts: handwritten](https://badgemaxxing.com/badge/v1/prompts-handwritten-f5c211.svg?anim=typing,caret)
+![prompts: handwritten](https://badgemaxxing.com/badge/v1/prompts-handwritten-f5c211.svg?anim=caret)
 ![vulnerabilities: 0](https://badgemaxxing.com/badge/v1/vulnerabilities-0-brightgreen.svg)
 ![license: MIT](https://badgemaxxing.com/badge/v1/license-MIT-0969da.svg)
 ![coverage: 150%](https://badgemaxxing.com/badge/v1/coverage-150%25-brightgreen.svg)
