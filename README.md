@@ -4,6 +4,8 @@
   </a>
 </h1>
 
+<p align="center"><a href="https://badgemaxxing.com"><b>badgemaxxing.com</b></a></p>
+
 ![made with: Rust](https://badgemaxxing.com/badge/v1/made_with-Rust-dea584.svg)
 ![README: black hole](https://badgemaxxing.com/unique/blackhole.svg)
 ![prompts: handwritten](https://badgemaxxing.com/badge/v1/prompts-handwritten-f5c211.svg?anim=typing,caret)
