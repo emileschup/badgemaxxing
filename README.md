@@ -1,8 +1,8 @@
-<h1 align="center">
+<p align="center">
   <a href="https://badgemaxxing.com">
     <img src="https://badgemaxxing.com/badgemaxxing.svg?size=3" alt="badgemaxxing">
   </a>
-</h1>
+  </p>
 
 <p align="center"><a href="https://badgemaxxing.com"><b>badgemaxxing.com</b></a></p>
 
@@ -22,11 +22,11 @@
 ![works: on my machine](https://badgemaxxing.com/badge/v1/works-on_my_machine-e36209.svg?emoji=%F0%9F%92%BB)
 ![tests: trust me](https://badgemaxxing.com/badge/v1/tests-trust_me-d29922.svg?anim=aurora)
 
-<h1 align="center">
+<p align="center">
 <a href="https://badgemaxxing.com">
   <img src="https://badgemaxxing.com/unique/stars.svg" alt="badgemaxxing">
 </a>
-</h1>
+</p>
 
 ## Make one
 Write the label and the message, pick the colors, then pile on the animations: fire, glitch, neon, a waving hand, a disco ball, a cat peeking over the top… **78 of them, and they all stack.** Add a brand logo or an animated emoji, copy the Markdown, paste it in your README. The badge lives entirely in its link, so there's nothing to upload.
