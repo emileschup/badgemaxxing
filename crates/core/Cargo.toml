@@ -1,0 +1,17 @@
+[package]
+name = "badgemaxxing-core"
+description = "Badge renderer, URL format and catalog, shared by the server and the browser (wasm)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Pure functions, no I/O: this crate compiles for both the server and wasm32.
+[dependencies]
+percent-encoding.workspace = true
+form_urlencoded.workspace = true
+
+[dev-dependencies]
+serde_json = "1"
+roxmltree = "0.20"

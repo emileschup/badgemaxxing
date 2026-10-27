@@ -1,0 +1,21 @@
+[package]
+name = "badgemaxxing-server"
+description = "Renders badges from the URL. Everything else is done in the browser."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "badgemaxxing"
+path = "src/main.rs"
+
+[dependencies]
+badgemaxxing-core.workspace = true
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower-http = { version = "0.6", features = ["fs", "set-header"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

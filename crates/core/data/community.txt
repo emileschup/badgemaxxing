@@ -1,0 +1,6 @@
+# Community-made badges. Add yours with a pull request!
+#
+# One badge per line:   label | message | color | emoji | author
+# (label, color, emoji and author are optional; color defaults to pink. Do not use "|" inside text.)
+# Limits: label up to 60 characters, message up to 100. `cargo test` validates this file.
+badgemaxxing|maxed out|#ec4899|🏅|badgemaxxing

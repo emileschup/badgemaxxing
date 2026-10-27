@@ -1,0 +1,62 @@
+[package]
+name = "badgemaxxing-web"
+description = "The gallery and badge builder, compiled to WebAssembly. Runs entirely in the browser."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# cdylib is the .wasm; rlib lets the pure-logic tests run natively
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Dev builds only: start with every trophy unlocked, and never save (so a visitor's real
+# progress in the same browser is left alone). `cargo xtask web --all-trophies`.
+all-trophies = []
+# Dev builds only: the README check also takes pasted README text and treats it exactly like
+# a real repo's README (as octocat/hello-world), trophies included. `cargo xtask web --dev-readme`.
+dev-readme = []
+
+[dependencies]
+badgemaxxing-core.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+console_error_panic_hook = "0.1"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+    "Blob",
+    "BlobPropertyBag",
+    "Clipboard",
+    "CssStyleDeclaration",
+    "Document",
+    "DocumentFragment",
+    "DomRect",
+    "DomTokenList",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlAnchorElement",
+    "HtmlDocument",
+    "Headers",
+    "HtmlElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlSelectElement",
+    "HtmlTextAreaElement",
+    "KeyboardEvent",
+    "Location",
+    "Navigator",
+    "Node",
+    "Request",
+    "RequestInit",
+    "Response",
+    "Storage",
+    "Url",
+    "Window",
+    "console",
+]

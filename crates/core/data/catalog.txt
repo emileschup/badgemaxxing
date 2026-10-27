@@ -1,0 +1,413 @@
+# badgemaxxing built-in badge catalog
+#
+# A line starting with "##" opens a category:   ## id | Title | default color
+# Every other line is one badge:                label | message | color | emoji
+# (emoji can be @name for a brand logo from logos.txt, like @rust; the label can be empty for a one-field badge.)
+# (color and emoji are optional; color defaults to the category color. Lines starting with "#" are comments.)
+# Colors are hex (#ec4899) or a name (brightgreen, red, blue, ...). Do not use "|" inside text.
+
+## status | Status | #2ea043
+build|passing|brightgreen
+build|failing|red
+build|pending|yellow
+build|cancelled|lightgrey
+tests|passing|brightgreen
+tests|failing|red
+tests|flaky|orange
+tests|none (yet)|lightgrey
+coverage|100%|brightgreen
+coverage|90%|green
+coverage|80%|yellowgreen
+coverage|69%|yellow
+coverage|it depends|orange
+lint|clean|brightgreen
+types|checked|blue
+deploy|live|brightgreen
+deploy|down|red
+uptime|99.99%|brightgreen
+status|operational|brightgreen
+status|degraded|yellow
+status|outage|red
+docs|complete|brightgreen
+docs|in progress|yellow
+docs|missing|red
+security|audited|brightgreen
+vulnerabilities|0|brightgreen
+dependencies|up to date|brightgreen
+dependencies|outdated|orange
+CI|green|brightgreen
+CI|red|red
+release|latest|blue
+
+## license | Licenses | #0969da
+license|MIT
+license|Apache 2.0
+license|GPL v3
+license|GPL v2
+license|AGPL v3
+license|LGPL v3
+license|BSD 2-Clause
+license|BSD 3-Clause
+license|ISC
+license|MPL 2.0
+license|Unlicense
+license|CC0 1.0
+license|CC BY 4.0
+license|CC BY-SA 4.0
+license|CC BY-NC 4.0
+license|WTFPL|#ec4899
+license|Beerware|#d29922|🍺
+license|Zlib
+license|EUPL 1.2
+license|BSL 1.1
+license|Artistic 2.0
+license|proprietary|red
+license|source available|orange
+license|public domain|brightgreen
+license|none|lightgrey
+
+## maintenance | Maintenance & stage | #d29922
+maintained|yes|brightgreen
+maintained|no|red
+maintenance|actively developed|brightgreen
+maintenance|minimal|yellow
+maintenance|looking for maintainers|orange
+maintenance|archived|lightgrey
+maintenance|deprecated|red
+stage|alpha|red
+stage|beta|yellow
+stage|stable|brightgreen
+stage|experimental|orange
+stage|production ready|brightgreen
+stage|release candidate|yellowgreen
+stage|prototype|orange
+stage|proof of concept|yellow
+stage|v1.0|blue
+stage|v0.0.1|lightgrey
+stage|works for now|yellow
+support|LTS|blue
+support|community only|lightgrey
+roadmap|public|blue
+changelog|keep a changelog|#e05735
+versioning|semver|blue
+commits|conventional|#fe5196
+
+## contributing | Contributing | #8957e5
+PRs|welcome|brightgreen
+issues|welcome|brightgreen
+contributions|welcome|brightgreen
+good first issues|available|#7057ff
+help wanted|yes|#008672
+discussions|open|blue
+sponsors|welcome|#db61a2|💖
+hacktoberfest|participating|#ff8001|🎃
+open source|yes|brightgreen
+forks|welcome|blue
+stars|appreciated|#dfb317|⭐
+code of conduct|yes|#2da44e
+community|driven|#8957e5
+contributors|welcome|brightgreen
+docs PRs|welcome|brightgreen
+translations|welcome|blue|🌍
+bounties|available|#f9a825|💰
+discord|join us|#5865f2
+mentorship|available|#8957e5
+be|kind|#ec4899|🫶
+
+## languages | Made with (languages) | #f0883e
+made with|TypeScript|#3178c6
+made with|JavaScript|#f7df1e
+made with|Python|#3776ab
+made with|Rust|#dea584
+made with|Go|#00add8
+made with|Java|#b07219
+made with|Kotlin|#a97bff
+made with|Swift|#f05138
+made with|C|#555555
+made with|C++|#f34b7d
+made with|C#|#178600
+made with|Ruby|#cc342d
+made with|PHP|#777bb4
+made with|Elixir|#6e4a7e
+made with|Haskell|#5e5086
+made with|Zig|#ec915c
+made with|Lua|#000080
+made with|Dart|#00b4ab
+made with|Scala|#dc322f
+made with|Clojure|#db5855
+made with|OCaml|#ef7a08
+made with|Nim|#ffc200
+made with|Julia|#a270ba
+made with|R|#198ce7
+made with|Perl|#0298c3
+made with|Bash|#4eaa25
+made with|SQL|#e38c00
+made with|HTML|#e34c26
+made with|CSS|#563d7c
+made with|Assembly|#6e4c13
+made with|Fortran|#4d41b1
+made with|COBOL|#005f87
+made with|Brainfuck|#2f2530
+
+## stack | Built with (stack) | #0b7285
+built with|React|#61dafb
+built with|Vue|#42b883
+built with|Svelte|#ff3e00
+built with|Angular|#dd0031
+built with|Next.js|#000000
+built with|Nuxt|#00dc82
+built with|Astro|#ff5d01
+built with|Remix|#121212
+built with|SolidJS|#2c4f7c
+built with|Django|#092e20
+built with|Flask|#222222
+built with|FastAPI|#009688
+built with|Rails|#cc0000
+built with|Laravel|#ff2d20
+built with|Spring Boot|#6db33f
+built with|Express|#404040
+built with|NestJS|#e0234e
+built with|Tailwind CSS|#06b6d4
+built with|Bootstrap|#7952b3
+built with|Node.js|#339933
+built with|Deno|#222222
+built with|Bun|#fbf0df
+built with|Docker|#2496ed
+built with|Kubernetes|#326ce5
+built with|Terraform|#7b42bc
+built with|PostgreSQL|#4169e1
+built with|MySQL|#4479a1
+built with|SQLite|#003b57
+built with|Redis|#dc382d
+built with|MongoDB|#47a248
+built with|GraphQL|#e10098
+built with|gRPC|#244c5a
+built with|WebAssembly|#654ff0
+built with|Vite|#646cff
+built with|Webpack|#8dd6f9
+built with|ESLint|#4b32c3
+built with|Prettier|#f7b93e
+built with|Jest|#c21325
+built with|Vitest|#6e9f18
+built with|Playwright|#2ead33
+built with|pytest|#0a9edc
+built with|Electron|#47848f
+built with|Tauri|#ffc131
+built with|Flutter|#02569b
+built with|React Native|#61dafb
+built with|Unity|#222222
+built with|Godot|#478cbf
+
+## techstack | Tech stack | #24292f
+# one field, the brand color, the brand logo: the badges profile READMEs list skills with
+|Rust|#000000|@rust
+|Python|#3776ab|@python
+|JavaScript|#f7df1e|@javascript
+|TypeScript|#3178c6|@typescript
+|Go|#00add8|@go
+|C++|#00599c|@cplusplus
+|C|#a8b9cc|@c
+|Kotlin|#7f52ff|@kotlin
+|Swift|#f05138|@swift
+|Ruby|#cc342d|@ruby
+|PHP|#777bb4|@php
+|.NET|#512bd4|@dotnet
+|Elixir|#4b275f|@elixir
+|Haskell|#5d4f85|@haskell
+|Zig|#f7a41d|@zig
+|Lua|#2c2d72|@lua
+|Dart|#0175c2|@dart
+|React|#61dafb|@react
+|Vue.js|#4fc08d|@vuedotjs
+|Svelte|#ff3e00|@svelte
+|Next.js|#000000|@nextdotjs
+|Astro|#bc52ee|@astro
+|Tailwind CSS|#06b6d4|@tailwindcss
+|htmx|#3366cc|@htmx
+|Node.js|#5fa04e|@nodedotjs
+|Deno|#70ffaf|@deno
+|Bun|#000000|@bun
+|Vite|#646cff|@vite
+|Django|#092e20|@django
+|FastAPI|#009688|@fastapi
+|Ruby on Rails|#d30001|@rubyonrails
+|Laravel|#ff2d20|@laravel
+|GraphQL|#e10098|@graphql
+|PostgreSQL|#4169e1|@postgresql
+|SQLite|#003b57|@sqlite
+|MongoDB|#47a248|@mongodb
+|Redis|#ff4438|@redis
+|Supabase|#3fcf8e|@supabase
+|Docker|#2496ed|@docker
+|Kubernetes|#326ce5|@kubernetes
+|Terraform|#844fba|@terraform
+|NGINX|#009639|@nginx
+|Linux|#fcc624|@linux
+|NixOS|#5277c3|@nixos
+|Arch Linux|#1793d1|@archlinux
+|GitHub Actions|#2088ff|@githubactions
+|Cloudflare|#f38020|@cloudflare
+|Vercel|#000000|@vercel
+|PyTorch|#ee4c2c|@pytorch
+|TensorFlow|#ff6f00|@tensorflow
+|Jupyter|#f37626|@jupyter
+|Hugging Face|#ffd21e|@huggingface
+|Claude|#d97757|@claude
+|Neovim|#57a143|@neovim
+|Figma|#f24e1e|@figma
+|Godot Engine|#478cbf|@godotengine
+|Unity|#ffffff|@unity
+|Tauri|#24c8d8|@tauri
+|Flutter|#02569b|@flutter
+|WebAssembly|#654ff0|@webassembly
+|Raspberry Pi|#a22846|@raspberrypi
+|Arduino|#00878f|@arduino
+
+## platform | Platforms & runtimes | #1f6feb
+runs on|Linux|#fcc624
+runs on|macOS|#555555
+runs on|Windows|#0078d4
+runs on|Android|#3ddc84
+runs on|iOS|#000000
+runs on|the web|#1f6feb
+runs on|Raspberry Pi|#c51a4a
+runs on|your browser|#1f6feb
+runs on|serverless|#ff9900
+runs on|the edge|#f38020
+runs on|a toaster|#d29922|🍞
+runs on|my machine|#e36209
+runs on|Docker|#2496ed
+runs on|WSL|#0078d4
+runs on|BSD|#ab2b28
+node|>=20|#339933
+python|3.9+|#3776ab
+rust|1.75+|#dea584
+go|1.22+|#00add8
+
+## install | Install | #6e7781
+install|npm i|#cb3837
+install|pnpm add|#f69220
+install|yarn add|#2c8ebb
+install|bun add|#fbf0df
+install|pip install|#3776ab
+install|uv add|#de5fe9
+install|cargo add|#dea584
+install|go get|#00add8
+install|brew install|#fbb040
+install|apt install|#a81d33
+install|gem install|#cc342d
+install|composer require|#885630
+install|dotnet add|#512bd4
+install|docker pull|#2496ed
+
+## maxxing | Maxxing | #bf3989
+works|on my machine|#e36209|💻
+vibe|coded|#bf3989|✨
+code|AI assisted|#6639ba|🤖
+code|hand written|#8250df|✍️
+code|100% organic|#2da44e|🌱
+no AI|was harmed|#2da44e
+ships|on fridays|#cf222e|🚀
+deployed|on a friday|#cf222e|😈
+tests|trust me|#d29922
+bugs|features|#2da44e|🐛
+bugs|0*|#2da44e
+coffee|required|#6f4e37|☕
+powered by|caffeine|#6f4e37|☕
+powered by|spite|#a40e26|😤
+powered by|vibes|#bf3989|🌈
+made with|love|#e5534b|❤️
+written at|3am|#24292f|🌙
+tabs|> spaces|#0969da
+spaces|> tabs|#8250df
+editor|vim|#019733
+editor|emacs|#7f5ab6
+editor|VS Code|#007acc
+TODO|everywhere|#d29922
+FIXME|later|#cf222e
+spaghetti|al dente|#d29922|🍝
+tech debt|yes|#cf222e|💳
+rewrite in rust|pending|#dea584|🦀
+legacy code|certified|#6e7781
+copy paste|stack overflow|#f48024
+docs|lol|#d29922
+it compiles|ship it|#2da44e
+LGTM|rubber stamped|#2da44e|👍
+sleep|optional|#24292f|😴
+cursed|yes|#8250df|👻
+blazingly|fast|#e36209|🔥
+dependencies|9000|#cf222e
+node_modules|4 GB|#cf222e
+git blame|not me|#6e7781
+force pushed|to main|#cf222e|💥
+merge conflicts|resolved(?)|#d29922
+regex|now 2 problems|#d29922
+off by|one|#d29922
+undefined|is not a function|#cf222e
+404|sleep not found|#6e7781
+works in|prod (unconfirmed)|#d29922
+cat|approved|#e36209|🐱
+dog|approved|#e36209|🐶
+rubber duck|debugged|#dfb317|🦆
+senior dev|probably|#0969da
+10x|engineer|#8250df
+
+## quality | Quality & trust | #1a7f37
+type|safe|#3178c6
+dependencies|zero|brightgreen
+tracking|none|brightgreen
+privacy|friendly|#2da44e
+accessibility|WCAG AA|#0969da
+a11y|friendly|#0969da
+offline|first|#1f6feb
+local|first|#1f6feb
+self|hosted|#6e7781
+GDPR|friendly|#2da44e
+cookies|none|brightgreen
+bundle|tiny|brightgreen
+performance|fast|brightgreen
+security|hardened|#2da44e
+commits|signed|#2da44e
+builds|reproducible|#2da44e
+SBOM|included|#0969da
+dependabot|enabled|#025e8c
+renovate|enabled|#1a1f6c
+telemetry|off|brightgreen
+API|stable|blue
+tests|property based|#8250df
+fuzzed|yes|#cf222e
+i18n|ready|blue
+dark mode|supported|#24292f|🌙
+responsive|yes|#0969da
+
+## ai | AI | #6639ba
+AI|powered|#6639ba|✨
+LLM|ready|#6639ba
+MCP|server|#d97757
+MCP|client|#d97757
+agent|friendly|#6639ba|🤖
+prompts|included|#8250df
+RAG|enabled|#0969da
+Claude|compatible|#d97757
+local LLM|supported|#2da44e
+embeddings|included|#0969da
+fine-tuned|maybe|#d29922
+hallucinations|0*|#2da44e
+context window|full|#cf222e
+
+## personal | About me | #0e8a7d
+status|open to work|brightgreen|💼
+hiring|yes|brightgreen
+freelance|available|#2da44e
+remote|friendly|#0969da|🏠
+building|in public|#8250df|🔨
+learning|Rust|#dea584|🦀
+learning|Zig|#ec915c
+student|yes|#0969da|🎓
+indie|hacker|#e36209
+open to|collabs|#2da44e|🤝
+coffee chat|welcome|#6f4e37|☕
+timezone|CET|#6e7781|🕐
+ships|weekly|#2da44e
+side project|yes|#bf3989
+weekend|project|#d29922

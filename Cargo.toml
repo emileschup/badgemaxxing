@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/server", "crates/web", "xtask"]
+# xtask pulls in the wasm-bindgen toolchain, so plain `cargo test` / `cargo build` skip it
+default-members = ["crates/core", "crates/server", "crates/web"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.86"
+publish = false
+
+[workspace.dependencies]
+badgemaxxing-core = { path = "crates/core" }
+percent-encoding = "2"
+form_urlencoded = "1"
+# these must stay on the exact same version: xtask uses the library form of the CLI
+wasm-bindgen = "=0.2.129"
+wasm-bindgen-cli-support = "=0.2.129"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# the browser bundle: optimise for size, the server for speed
+[profile.release.package.badgemaxxing-web]
+opt-level = "s"
