@@ -129,8 +129,7 @@ h1.logo { margin: 0 0 28px; line-height: 0; }
 #logo.logo-button { display: inline-block; }
 .logo-button:hover img { filter: brightness(1.06); }
 .logo-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -28px; border-radius: 8px; }
-.hero-title { margin: 0 0 14px; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
-.lede { margin: 0 0 28px; max-width: 44ch; font-size: 18px; color: var(--muted); }
+.hero-title { margin: 0 0 28px; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .examples {
