@@ -159,12 +159,12 @@ pub struct Builder {
 impl Default for Builder {
     fn default() -> Self {
         Builder {
-            label: "vibes".into(),
-            message: "immaculate".into(),
+            label: "badge".into(),
+            message: "builder".into(),
             color: "#ec4899".into(),
             label_color: "#555555".into(),
             style: "flat".into(),
-            emoji: "✨".into(),
+            emoji: "🗿".into(),
             animations: Vec::new(),
             size: None,
             speed: None,
@@ -478,10 +478,10 @@ mod tests {
     #[test]
     fn builder_defaults_match_the_page() {
         let b = Builder::default();
-        assert_eq!(b.alt(), "vibes: immaculate");
+        assert_eq!(b.alt(), "badge: builder");
         assert_eq!(
             b.url("https://x.test/"),
-            "https://x.test/badge/v1/vibes-immaculate-ec4899.svg?emoji=%E2%9C%A8"
+            "https://x.test/badge/v1/badge-builder-ec4899.svg?emoji=%F0%9F%97%BF"
         );
         assert!(b.svg().starts_with("<svg"));
     }
@@ -504,7 +504,7 @@ mod tests {
         // ...and the catalog line stays a still badge
         assert_eq!(
             b.catalog_row("me").unwrap(),
-            "vibes|immaculate|#ec4899|✨|me"
+            "badge|builder|#ec4899|🗿|me"
         );
     }
 
@@ -537,7 +537,7 @@ mod tests {
         // the catalog line stays a plain badge
         assert_eq!(
             b.catalog_row("me").unwrap(),
-            "vibes|immaculate|#ec4899|✨|me"
+            "badge|builder|#ec4899|🗿|me"
         );
     }
 
@@ -546,7 +546,7 @@ mod tests {
         let b = Builder::default();
         assert_eq!(
             b.readme("https://x.test/"),
-            "![vibes: immaculate](https://x.test/badge/v1/vibes-immaculate-ec4899.svg?emoji=%E2%9C%A8)"
+            "![badge: builder](https://x.test/badge/v1/badge-builder-ec4899.svg?emoji=%F0%9F%97%BF)"
         );
     }
 
@@ -679,7 +679,7 @@ mod tests {
     #[test]
     fn download_names() {
         let mut b = Builder::default();
-        assert_eq!(b.download_name(), "vibes-immaculate.svg");
+        assert_eq!(b.download_name(), "badge-builder.svg");
         b.label = "Build / Test!".into();
         b.message = "100%".into();
         assert_eq!(b.download_name(), "build-test-100.svg");
@@ -693,7 +693,7 @@ mod tests {
         let b = Builder::default();
         assert_eq!(
             b.catalog_row("me").unwrap(),
-            "vibes|immaculate|#ec4899|✨|me"
+            "badge|builder|#ec4899|🗿|me"
         );
         let bad = Builder {
             message: "a|b".into(),
