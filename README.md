@@ -18,8 +18,9 @@
 ![CI: green](https://badgemaxxing.com/badge/v1/CI-green-brightgreen.svg)
 ![works in: prod (unconfirmed)](https://badgemaxxing.com/badge/v1/works_in-prod_%28unconfirmed%29-d29922.svg)
 ![tokens: well spent (allegedly)](https://badgemaxxing.com/badge/v1/tokens-well_spent_%28allegedly%29-d29922.svg)
-![tokens: maxxed](https://badgemaxxing.com/badge/v1/tokens-maxxed-8250df.svg?emoji=%F0%9F%AA%99&anim=burning,ants)
 ![tokens: maxxed](https://badgemaxxing.com/badge/v1/tokens-maxxed-8250df.svg?emoji=%F0%9F%AA%99&anim=marquee,burnout,lava&compact=1) 
+![works: on my machine](https://badgemaxxing.com/badge/v1/works-on_my_machine-e36209.svg?emoji=%F0%9F%92%BB)
+![tests: trust me](https://badgemaxxing.com/badge/v1/tests-trust_me-d29922.svg?anim=aurora)
 
 <h1 align="center">
 <a href="https://badgemaxxing.com">
@@ -40,7 +41,7 @@ Paste any public GitHub repo and get the verdict. ranked from **NPC README** all
 And the **unique** ones, with effects no link can stack.
 <p align="center">
   <img src="https://badgemaxxing.com/unique/farming.svg" alt="stars: farming">
-  <img src="https://badgemaxxing.com/unique/blackhole.svg" alt="README: black hole">
+  <img src="https://badgemaxxing.com/unique/grass.svg" alt="Touch grass">
   <img src="https://badgemaxxing.com/unique/shatter.svg" alt="prod: shattered">
   <img src="https://badgemaxxing.com/unique/keyboard.svg" alt="cat: on keyboard">
 </p>
