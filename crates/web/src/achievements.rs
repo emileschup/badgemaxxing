@@ -53,7 +53,7 @@ pub const HACKER: &str = "hacker";
 
 /// Every achievement, in the order the shelf shows them. None of them is shown, or
 /// hinted at, until it's earned.
-pub const ALL: [Achievement; 13] = [
+pub const ALL: [Achievement; 14] = [
     level("level1", "Barely trying", 1),
     level("level2", "Mid", 2),
     level("level3", "Maxxing", 3),
@@ -66,6 +66,7 @@ pub const ALL: [Achievement; 13] = [
     trophy("checks", "README inspector", "Checked 4 READMEs"),
     trophy("trick", "Found the trick", "Clicked the logo"),
     trophy("taste", "Person of taste", "Copied a Maxxing badge"),
+    trophy("meta", "Went meta", "Checked badgemaxxing itself"),
     Achievement {
         id: HACKER,
         title: "Nice try",
@@ -323,7 +324,7 @@ mod tests {
         assert!(!a.has("checks"));
         a.checked(0, "x/y", 4.0);
         assert!(a.has("checks"));
-        assert_eq!(a.progress(), (3, 12));
+        assert_eq!(a.progress(), (3, 13));
     }
 
     #[test]
@@ -387,7 +388,7 @@ mod tests {
     fn the_dev_build_has_everything() {
         let all = everything(1.0);
         assert!(ALL.iter().all(|x| all.has(x.id)));
-        assert_eq!(all.progress(), (12, 12));
+        assert_eq!(all.progress(), (13, 13));
     }
 
     #[test]

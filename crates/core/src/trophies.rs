@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// The trophies: (achievement id, address token).
-const TOKENS: [(&str, &str); 7] = [
+const TOKENS: [(&str, &str); 8] = [
     ("copy", "18169bbadb76706f"),
     ("stack", "89ce84a8eb35f8d4"),
     ("logo", "1edade2e57073973"),
@@ -21,6 +21,7 @@ const TOKENS: [(&str, &str); 7] = [
     ("trick", "3fe5a094638d06bc"),
     ("hacker", "4833fc20f61b1f55"),
     ("taste", "af5f1e8b0f387d3e"),
+    ("meta", "545d4e6c54d921da"),
 ];
 
 pub(crate) const H: f64 = 20.0;
@@ -149,6 +150,7 @@ pub fn render_trophy(id: &str, size: Option<u16>) -> Option<String> {
         "trick" => member_card(size),
         "hacker" => hacker(size),
         "taste" => person_of_taste(size),
+        "meta" => inception(size),
         _ => return None,
     })
 }
@@ -457,6 +459,50 @@ fn person_of_taste(size: Option<u16>) -> String {
         &css,
         &body,
     )
+}
+
+/// "README | inception": the message holds a smaller copy of the whole badge, which
+/// holds a smaller one, and so on, and the picture zooms in on them forever.
+fn inception(size: Option<u16>) -> String {
+    let label = "README";
+    // each copy is k times the one around it, and sits in its message side
+    let k = 0.45;
+    let lw = (width(label) + 12.0).round();
+    let w = ((lw + 8.0) / (1.0 - k)).round();
+    let mw = w - lw;
+    let (mx, my) = (lw + 4.0, (H - H * k) / 2.0);
+    // the point every copy shrinks toward: zooming in on it by 1/k turns each copy
+    // into the one around it, so the loop has no seam
+    let (fx, fy) = (mx / (1.0 - k), my / (1.0 - k));
+    let one = format!(
+        "<g clip-path=\"url(#ic)\"><rect width=\"{w}\" height=\"{H}\" fill=\"#24292f\"/><rect width=\"{lw}\" height=\"{H}\" fill=\"#555555\"/>\
+<rect x=\"{lw}\" width=\"{mw}\" height=\"{H}\" fill=\"#8250df\"/><rect width=\"{w}\" height=\"{H}\" fill=\"url(#tg)\"/></g>{}",
+        text(lw / 2.0, label, "#ffffff")
+    );
+    let levels: String = (0..7)
+        .map(|i| {
+            let s = k.powi(i);
+            format!(
+                "<g transform=\"translate({} {}) scale({}) translate(-{} -{})\">{one}</g>",
+                num(fx),
+                num(fy),
+                num(s),
+                num(fx),
+                num(fy)
+            )
+        })
+        .collect();
+    let css = format!(
+        "@keyframes zm{{from{{transform:scale(1)}}to{{transform:scale({})}}}}.zm{{transform-origin:{}px {}px;animation:zm 3.2s linear infinite}}{REDUCED}",
+        num(1.0 / k),
+        num(fx),
+        num(fy)
+    );
+    let body = format!(
+        "<defs><clipPath id=\"ic\"><rect width=\"{w}\" height=\"{H}\" rx=\"3\"/></clipPath><clipPath id=\"oc\"><rect width=\"{w}\" height=\"{H}\" rx=\"3\"/></clipPath></defs>\
+<g clip-path=\"url(#oc)\"><g class=\"zm\">{levels}</g></g>"
+    );
+    svg("README: inception", (0.0, 0.0, w, H), size, &css, &body)
 }
 
 /// "hacker" types itself, glitches, scrambles into symbols, then flashes DENIED.

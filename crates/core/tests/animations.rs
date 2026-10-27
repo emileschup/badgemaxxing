@@ -239,6 +239,11 @@ fn only_animations_that_need_room_change_the_size() {
             Anim::Shades => (w, h + 4.0),
             Anim::Orbit => (w + 12.0, h + 12.0),
             Anim::Aura => (w + 12.0, h + 17.0),
+            // animated emoji take a slot at the start, and some move out of it
+            Anim::Rocket => (w + 14.0, h + 3.0),
+            Anim::Party => (w + 14.0, h + 6.0),
+            Anim::Money => (w + 14.0, h + 4.0),
+            Anim::Heart | Anim::Eyes | Anim::Skull | Anim::Twinkle | Anim::Zap => (w + 14.0, h),
             _ => (w, h),
         };
         assert_eq!(
@@ -599,6 +604,14 @@ fn compact_keeps_the_normal_size() {
         let slot = match a {
             Anim::Blink => 10.0,
             Anim::Torch | Anim::Hello | Anim::Equalizer | Anim::Spinner | Anim::Dots => 14.0,
+            Anim::Rocket
+            | Anim::Heart
+            | Anim::Party
+            | Anim::Eyes
+            | Anim::Skull
+            | Anim::Twinkle
+            | Anim::Zap
+            | Anim::Money => 14.0,
             Anim::Radar => 12.0,
             Anim::Caret => 6.0,
             _ => 0.0,

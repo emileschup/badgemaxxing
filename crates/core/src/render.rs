@@ -163,12 +163,28 @@ pub enum Anim {
     Crt,
     /// A violet aura rises from behind the badge.
     Aura,
+    /// A rocket shakes, lifts off a little and puffs exhaust at the start of the badge.
+    Rocket,
+    /// A heart beats at the start of the badge.
+    Heart,
+    /// A party popper pops confetti at the start of the badge.
+    Party,
+    /// Eyes glance left and right at the start of the badge.
+    Eyes,
+    /// A skull laughs itself silly at the start of the badge.
+    Skull,
+    /// Sparkles twinkle at the start of the badge.
+    Twinkle,
+    /// A lightning bolt flickers at the start of the badge.
+    Zap,
+    /// Money flies away and comes back at the start of the badge.
+    Money,
 }
 
 impl Anim {
     /// Every animation, in the canonical order used in URLs. New ones go at the
     /// end, so links that already exist keep their exact output.
-    pub const ALL: [Anim; 70] = [
+    pub const ALL: [Anim; 78] = [
         Anim::Shine,
         Anim::Pulse,
         Anim::Gradient,
@@ -239,6 +255,14 @@ impl Anim {
         Anim::Orbit,
         Anim::Crt,
         Anim::Aura,
+        Anim::Rocket,
+        Anim::Heart,
+        Anim::Party,
+        Anim::Eyes,
+        Anim::Skull,
+        Anim::Twinkle,
+        Anim::Zap,
+        Anim::Money,
     ];
 
     /// The name used in URLs (`?anim=shine,blink`).
@@ -314,6 +338,14 @@ impl Anim {
             Anim::Orbit => "orbit",
             Anim::Crt => "crt",
             Anim::Aura => "aura",
+            Anim::Rocket => "rocket",
+            Anim::Heart => "heart",
+            Anim::Party => "party",
+            Anim::Eyes => "eyes",
+            Anim::Skull => "skull",
+            Anim::Twinkle => "twinkle",
+            Anim::Zap => "zap",
+            Anim::Money => "money",
         }
     }
 
@@ -345,7 +377,7 @@ impl Anim {
             Anim::Haze => "heat haze",
             Anim::PixelFire => "8-bit fire",
             Anim::FireLine => "fire outline",
-            Anim::Torch => "a torch",
+            Anim::Torch => "fire torch",
             Anim::Burnout => "burns away",
             Anim::Lava => "lava background",
             Anim::SoulFire => "green soul fire",
@@ -397,6 +429,14 @@ impl Anim {
             Anim::Orbit => "a moon orbits",
             Anim::Crt => "old CRT screen",
             Anim::Aura => "rising aura",
+            Anim::Rocket => "launching rocket",
+            Anim::Heart => "beating heart",
+            Anim::Party => "party popper",
+            Anim::Eyes => "shifty eyes",
+            Anim::Skull => "laughing skull",
+            Anim::Twinkle => "twinkling sparkles",
+            Anim::Zap => "flickering bolt",
+            Anim::Money => "flying money",
         }
     }
 
@@ -413,14 +453,18 @@ impl Anim {
             Blink | Progress | Barber | Equalizer | Spinner | Radar => "Status",
             Ripple | Trace | Ants | Rgb | Electric | Orbit | Aura => "Around the edge",
             Sparkle | Snow | Hearts | EmojiRain | Confetti => "Particles",
-            Cat | Hello | Invader | Shades => "Characters",
-            Fire | Engulf | Burning | Haze | PixelFire | FireLine | Torch | Burnout | Lava
-            | SoulFire => "Fire",
+            Cat | Invader | Shades => "Characters",
+            Torch | Hello | Rocket | Heart | Party | Eyes | Skull | Twinkle | Zap | Money => {
+                "Emoji"
+            }
+            Fire | Engulf | Burning | Haze | PixelFire | FireLine | Burnout | Lava | SoulFire => {
+                "Fire"
+            }
         }
     }
 
     /// Builder headings, in the order they're shown.
-    pub const GROUPS: [&'static str; 8] = [
+    pub const GROUPS: [&'static str; 9] = [
         "Text",
         "Movement",
         "Color and light",
@@ -428,6 +472,7 @@ impl Anim {
         "Around the edge",
         "Particles",
         "Characters",
+        "Emoji",
         "Fire",
     ];
 
@@ -435,6 +480,14 @@ impl Anim {
     fn slot_width(self) -> f64 {
         match self {
             Anim::Torch | Anim::Hello | Anim::Equalizer | Anim::Spinner | Anim::Dots => 14.0,
+            Anim::Rocket
+            | Anim::Heart
+            | Anim::Party
+            | Anim::Eyes
+            | Anim::Skull
+            | Anim::Twinkle
+            | Anim::Zap
+            | Anim::Money => 14.0,
             Anim::Radar => 12.0,
             Anim::Caret => 6.0,
             _ => 0.0,
@@ -476,6 +529,9 @@ impl Anim {
             Anim::Shades => (0.0, 4.0, 0.0),
             Anim::Orbit => (6.0, 6.0, 6.0),
             Anim::Aura => (6.0, 14.0, 3.0),
+            Anim::Rocket => (0.0, 3.0, 0.0),
+            Anim::Party => (0.0, 6.0, 0.0),
+            Anim::Money => (0.0, 4.0, 0.0),
             _ => (0.0, 0.0, 0.0),
         }
     }
@@ -1864,7 +1920,19 @@ const LOGO_SPACE: f64 = 16.0;
 /// Room the torch takes at the start of the badge.
 const TORCH_SPACE: f64 = 14.0;
 /// Animations with a slot at the start of the badge, before the message text, and after it, in order.
-const LEAD_SLOTS: [Anim; 2] = [Anim::Torch, Anim::Hello];
+// new ones go after the old, so a badge that already has a torch keeps it in place
+const LEAD_SLOTS: [Anim; 10] = [
+    Anim::Torch,
+    Anim::Hello,
+    Anim::Rocket,
+    Anim::Heart,
+    Anim::Party,
+    Anim::Eyes,
+    Anim::Skull,
+    Anim::Twinkle,
+    Anim::Zap,
+    Anim::Money,
+];
 const MSG_SLOTS: [Anim; 3] = [Anim::Equalizer, Anim::Spinner, Anim::Radar];
 const TAIL_SLOTS: [Anim; 2] = [Anim::Caret, Anim::Dots];
 

@@ -11,13 +11,13 @@
 
 pub mod catalog;
 mod effects;
-pub mod epic;
 pub mod levels;
 pub mod logo;
 pub mod logos;
 pub mod render;
 pub mod share;
 pub mod trophies;
+pub mod unique;
 pub mod uri;
 
 pub use render::{render, BadgeOpts, STYLES};

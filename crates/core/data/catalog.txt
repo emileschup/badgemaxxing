@@ -4,6 +4,7 @@
 # Every other line is one badge:                label | message | color | emoji
 # (emoji can be @name for a brand logo from logos.txt, like @rust; the label can be empty for a one-field badge.)
 # (color and emoji are optional; color defaults to the category color. Lines starting with "#" are comments.)
+# A line "!slug" is a unique badge: drawn by hand in src/unique.rs, copied as is, never edited.
 # Colors are hex (#ec4899) or a name (brightgreen, red, blue, ...). Do not use "|" inside text.
 
 ## status | Status | #2ea043
@@ -301,12 +302,26 @@ install|dotnet add|#512bd4
 install|docker pull|#2496ed
 
 ## maxxing | Maxxing | #bf3989
+!aura
+!blackhole
+!melt
+!shatter
+!screensaver
+!grass
+!gravity
+!balloon
+!keyboard
+!launch
+!coffee
+!darkmode
+!bug
+!conflict
+!stars
+!fork
+!stargazers
 works|on my machine|#e36209|💻
-vibe|coded|#bf3989|✨
-code|AI assisted|#6639ba|🤖
 code|hand written|#8250df|✍️
 code|100% organic|#2da44e|🌱
-no AI|was harmed|#2da44e
 ships|on fridays|#cf222e|🚀
 deployed|on a friday|#cf222e|😈
 tests|trust me|#d29922
@@ -351,6 +366,20 @@ dog|approved|#e36209|🐶
 rubber duck|debugged|#dfb317|🦆
 senior dev|probably|#0969da
 10x|engineer|#8250df
+aura|+1000|#7c3aed|✨
+mewing|streak 365|#6639ba|🤫
+rizz|unspoken|#bf3989|😏
+sigma|grindset|#24292f|🐺
+lock in|mode|#0969da|🔒
+goated|with the sauce|#2da44e|🐐
+no cap|fr fr|#e36209|🧢
+it's giving|production ready|#bf3989|💅
+cooked|fully|#a40e26|🍳
+NPC|not me|#6e7781|🤖
+brainrot|certified|#8250df|🧠
+touch grass|pending|#2da44e|🌱
+looksmaxxing|the README|#ec4899|✨
+locked|in since 3am|#24292f|🔐
 
 ## quality | Quality & trust | #1a7f37
 type|safe|#3178c6
@@ -394,6 +423,9 @@ embeddings|included|#0969da
 fine-tuned|maybe|#d29922
 hallucinations|0*|#2da44e
 context window|full|#cf222e
+code|AI assisted|#6639ba|🤖
+no AI|was harmed|#2da44e
+vibe|coded|#bf3989|✨
 
 ## personal | About me | #0e8a7d
 status|open to work|brightgreen|💼

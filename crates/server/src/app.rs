@@ -21,11 +21,11 @@ use axum::{
     Router,
 };
 use badgemaxxing_core::{
-    epic,
     logo::render_logo,
     render,
     render::{parse_factor, SIZE_RANGE},
     trophies::render_secret,
+    unique,
     uri::{parse_request, Parsed},
     BadgeOpts,
 };
@@ -103,9 +103,9 @@ async fn level(Path(token): Path<String>, uri: Uri) -> Response {
     }
 }
 
-/// `GET /epic/<name>.svg`: an epic badge from the gallery, drawn by hand. Only `?size=` is read.
-async fn epic_badge(Path(name): Path<String>, uri: Uri) -> Response {
-    match epic::render(&name, size_param(&uri)) {
+/// `GET /unique/<name>.svg`: a unique badge from the gallery, drawn by hand. Only `?size=` is read.
+async fn unique_badge(Path(name): Path<String>, uri: Uri) -> Response {
+    match unique::render(&name, size_param(&uri)) {
         Some(body) => svg(body, StatusCode::OK, CACHE_LOGO),
         None => StatusCode::NOT_FOUND.into_response(),
     }
@@ -124,7 +124,7 @@ pub fn app(static_dir: impl Into<PathBuf>) -> Router {
         .route("/badgemaxxing.svg", get(logo))
         .route("/badgemaxxing", get(logo))
         .route("/badgemaxxer/{level}", get(level))
-        .route("/epic/{name}", get(epic_badge))
+        .route("/unique/{name}", get(unique_badge))
         .route("/badge/{segment}", get(badge))
         // `/badge/v1/<segment>`: `parse_request` reads the version (and rejects anything else)
         .route("/badge/{version}/{segment}", get(badge))

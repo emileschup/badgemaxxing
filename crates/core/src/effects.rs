@@ -723,6 +723,66 @@ pub(crate) fn add(a: Anim, g: &Geo, t: &Tools, out: &mut Layers) {
                 ));
             }
         }
+        // ------------------------------------------------------------ animated emoji
+        Anim::Rocket | Anim::Heart | Anim::Party | Anim::Eyes | Anim::Skull | Anim::Twinkle | Anim::Zap | Anim::Money => {
+            let x = g.slot(a);
+            let size = num(h * 0.55);
+            let (cx, cy) = (x + 7.0, h * 0.5);
+            let c = class(&format!("e{}", &a.name()[..2]));
+            let (glyph, frames, rule) = match a {
+                Anim::Rocket => ("🚀",
+                    "0%,30%,100%{transform:translate(0,0)}34%,42%{transform:translate(-.4px,.3px)}38%,46%{transform:translate(.4px,-.3px)}60%{transform:translate(2px,-3px)}72%{transform:translate(0,0)}",
+                    format!("animation:{c} {} ease-in-out infinite", d(2.4))),
+                Anim::Heart => ("❤️",
+                    "0%,45%,100%{transform:scale(1)}12%{transform:scale(1.25)}22%{transform:scale(1)}32%{transform:scale(1.16)}",
+                    format!("{BOX}animation:{c} {} ease-out infinite", d(1.2))),
+                Anim::Party => ("🎉",
+                    "0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}18%{transform:rotate(8deg)}26%{transform:rotate(0)}",
+                    format!("{BOX}animation:{c} {} ease-out infinite", d(1.8))),
+                Anim::Eyes => ("👀",
+                    "0%,30%,90%,100%{transform:translateX(0)}36%,55%{transform:translateX(-1.4px)}61%,84%{transform:translateX(1.4px)}",
+                    format!("animation:{c} {} ease-in-out infinite", d(3.0))),
+                Anim::Skull => ("💀",
+                    "0%,50%,100%{transform:rotate(0) translateY(0)}8%,24%,40%{transform:rotate(-10deg) translateY(-.6px)}16%,32%{transform:rotate(10deg) translateY(0)}",
+                    format!("{BOX_BASE}animation:{c} {} ease-in-out infinite", d(1.6))),
+                Anim::Twinkle => ("✨",
+                    "0%,100%{transform:scale(.8) rotate(0);opacity:.75}50%{transform:scale(1.15) rotate(18deg);opacity:1}",
+                    format!("{BOX}animation:{c} {} ease-in-out infinite", d(1.4))),
+                Anim::Zap => ("⚡",
+                    "0%,44%,50%,56%,100%{opacity:1}47%,53%{opacity:.15}",
+                    format!("animation:{c} {} steps(1) infinite", d(2.0))),
+                _ => ("💸",
+                    "0%,35%{transform:translate(0,0);opacity:1}65%{transform:translate(4px,-4px);opacity:0}66%{transform:translate(-3px,2px);opacity:0}82%,100%{transform:translate(0,0);opacity:1}",
+                    format!("animation:{c} {} ease-in-out infinite", d(2.6))),
+            };
+            out.anim(&c, frames, &rule);
+            out.on_top.push_str(&format!(
+                "<text class=\"{c}\" x=\"{}\" y=\"{}\" font-size=\"{size}\">{glyph}</text>", num(x + 2.0), num(h * 0.72)
+            ));
+            // a few extras: exhaust for the rocket, confetti for the party popper
+            if a == Anim::Rocket {
+                let p = class("erp");
+                out.anim(&p, "0%,30%{transform:translate(0,0) scale(.3);opacity:0}38%{opacity:.8}60%,100%{transform:translate(-4px,4px) scale(1.4);opacity:0}",
+                    &format!("{BOX}animation:{p} {} ease-out infinite", d(2.4)));
+                for k in 0..2 {
+                    out.on_top.push_str(&format!(
+                        "<circle class=\"{p}\" cx=\"{}\" cy=\"{}\" r=\"1.3\" fill=\"#c9d1d9\" style=\"animation-delay:-{}\"/>",
+                        num(cx - 4.0), num(cy + 4.0), d(0.15 * k as f64)
+                    ));
+                }
+            }
+            if a == Anim::Party {
+                let p = class("epc");
+                out.anim(&p, "0%,6%{transform:translate(0,0);opacity:0}10%{opacity:1}40%,100%{transform:translate(var(--dx),var(--dy));opacity:0}",
+                    &format!("{BOX}animation:{p} {} ease-out infinite", d(1.8)));
+                for (k, (dx, dy, col)) in [(3.0, -6.0, "#ff4d6d"), (6.0, -3.0, "#ffd23f"), (1.0, -7.0, "#3bceac"), (5.0, -6.5, "#4d96ff"), (7.0, -1.0, "#b15cff")].iter().enumerate() {
+                    out.on_top.push_str(&format!(
+                        "<rect class=\"{p}\" x=\"{}\" y=\"{}\" width=\"1.2\" height=\"1.8\" fill=\"{col}\" style=\"--dx:{dx}px;--dy:{dy}px;animation-delay:-{}\"/>",
+                        num(cx + 3.0), num(cy - 3.0), d(0.03 * k as f64)
+                    ));
+                }
+            }
+        }
         _ => {}
     }
 }

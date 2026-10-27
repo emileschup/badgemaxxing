@@ -197,7 +197,7 @@ async fn animated_badges() {
     assert!(body.contains("prefers-reduced-motion"));
 
     // unknown names are ignored: still a working (still) badge, not an error
-    let res = get("/badge/a-b-red.svg?anim=confetti").await;
+    let res = get("/badge/a-b-red.svg?anim=nonsense").await;
     assert_eq!(res.status(), StatusCode::OK);
     assert!(!text(res).await.contains("@keyframes"));
 }
@@ -263,4 +263,19 @@ async fn the_level_badges_hide_behind_tokens() {
     ] {
         assert_eq!(get(path).await.status(), StatusCode::NOT_FOUND, "{path}");
     }
+}
+
+#[tokio::test]
+async fn unique_badges_are_served_by_name() {
+    for e in &badgemaxxing_core::unique::BADGES {
+        let res = get(&format!("/unique/{}.svg?size=2", e.slug)).await;
+        assert_eq!(res.status(), StatusCode::OK, "{}", e.slug);
+        assert!(header_of(&res, header::CONTENT_TYPE).starts_with("image/svg+xml"));
+        assert!(header_of(&res, header::CONTENT_SECURITY_POLICY).contains("default-src 'none'"));
+        assert!(text(res).await.starts_with("<svg"), "{}", e.slug);
+    }
+    assert_eq!(
+        get("/unique/nope.svg").await.status(),
+        StatusCode::NOT_FOUND
+    );
 }

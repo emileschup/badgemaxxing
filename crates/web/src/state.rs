@@ -91,6 +91,11 @@ impl Gallery {
 
     /// What gets copied when a badge is clicked: a live link in the chosen format.
     pub fn snippet(&self, badge: &Badge, base: &str) -> String {
+        // a unique badge has its own fixed address; style doesn't apply to it
+        if !badge.unique.is_empty() {
+            let url = format!("{base}{}", badgemaxxing_core::unique::path(&badge.unique));
+            return share::snippet(self.format, &url, &badge.alt());
+        }
         let opts = BadgeOpts {
             version: Some(VERSION),
             ..badge.opts(&self.style)
@@ -455,7 +460,7 @@ mod tests {
                 format: Format::Url,
                 ..Gallery::default()
             };
-            for b in &c.badges {
+            for b in c.badges.iter().filter(|b| b.unique.is_empty()) {
                 let url = g.snippet(b, "/");
                 let (path, query) = match url.split_once('?') {
                     Some((p, q)) => (p, Some(q)),
@@ -563,7 +568,9 @@ mod tests {
             .into_iter()
             .filter(|a| anim_matches(*a, "fire"))
             .collect();
-        assert!(fire.len() >= 10, "{fire:?}");
+        // (the torch is listed with the animated emoji, but "fire" still finds it)
+        assert!(fire.len() >= 9, "{fire:?}");
+        assert!(fire.contains(&Anim::Torch), "{fire:?}");
         assert!(!Anim::ALL.into_iter().any(|a| anim_matches(a, "zzz")));
     }
 

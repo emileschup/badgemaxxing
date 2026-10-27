@@ -9,6 +9,7 @@
 
 pub mod achievements;
 mod app;
+mod emoji;
 pub mod readme;
 pub mod state;
 

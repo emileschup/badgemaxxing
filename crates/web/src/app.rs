@@ -5,7 +5,10 @@
 //! embedded catalog, and links are built locally. The only request this page makes
 //! to the badge server is a single reachability check for the "live" indicator.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use badgemaxxing_core::{
     catalog::Catalog,
@@ -15,7 +18,7 @@ use badgemaxxing_core::{
     render::{normalize_color, Anim, SWATCHES},
     share::{self, Format},
     uri::build_badge_url,
-    STYLES,
+    BadgeOpts, STYLES,
 };
 use wasm_bindgen::{prelude::*, JsCast};
 use wasm_bindgen_futures::{spawn_local, JsFuture};
@@ -252,6 +255,7 @@ pub fn start() -> Result<(), JsValue> {
     init_page(&app)?;
     init_gallery(&app)?;
     init_builder(&app)?;
+    init_emoji(&app)?;
     init_check(&app)?;
     init_achievements(&app)?;
     probe_server(&app)?;
@@ -513,7 +517,11 @@ fn init_gallery(app: &Shared) -> Result<(), JsValue> {
                 };
                 (
                     a.gallery.snippet(badge, &a.api),
-                    a.builder.load(badge, &a.gallery.style),
+                    // a unique badge is drawn by hand: there's nothing to edit
+                    badge
+                        .unique
+                        .is_empty()
+                        .then(|| a.builder.load(badge, &a.gallery.style)),
                     a.doc.clone(),
                     badge.category == "maxxing",
                 )
@@ -521,9 +529,11 @@ fn init_gallery(app: &Shared) -> Result<(), JsValue> {
             // a badge from the Maxxing family shows taste
             copy_and_award(&app, text, COPIED.into(), tasteful.then_some("taste"));
             // it also goes into the editor, to tweak from there
-            fill_form(&doc, &loaded);
-            read_builder(&app);
-            by_id(&doc, "builder").scroll_into_view();
+            if let Some(loaded) = loaded {
+                fill_form(&doc, &loaded);
+                read_builder(&app);
+                by_id(&doc, "builder").scroll_into_view();
+            }
             let _ = card.class_list().add_1("copied");
             after(900, move || {
                 let _ = card.class_list().remove_1("copied");
@@ -543,6 +553,9 @@ fn init_gallery(app: &Shared) -> Result<(), JsValue> {
     render_grid(app)
 }
 
+/// The gallery's own family, shown as a badge among the category chips.
+const MAXXING: &str = "maxxing";
+
 fn render_chips(app: &Shared) -> Result<(), JsValue> {
     let a = app.borrow();
     let doc = &a.doc;
@@ -559,12 +572,32 @@ fn render_chips(app: &Shared) -> Result<(), JsValue> {
             if current == id { "true" } else { "false" },
         )?;
         c.set_attribute("data-cat", id)?;
-        c.set_text_content(Some(&format!("{title} · {n}")));
+        if id == MAXXING {
+            // the house family gets to be a badge itself
+            c.set_attribute("class", "chip chip-badge")?;
+            c.set_attribute("aria-label", &format!("{title} · {n}"))?;
+            let svg = render(&BadgeOpts {
+                label: Some("maxxing".into()),
+                message: Some(n.to_string()),
+                color: Some("#ec4899".into()),
+                size: Some(120),
+                ..Default::default()
+            });
+            c.append_child(&badge_img(doc, &svg, "")?)?;
+        } else {
+            c.set_text_content(Some(&format!("{title} · {n}")));
+        }
         chips.append_child(&c)?;
         Ok(())
     };
     make("", "All", a.catalog.badges.len())?;
-    for cat in &a.catalog.categories {
+    // Maxxing first, then the rest in catalog order
+    let cats = a.catalog.categories.iter();
+    for cat in cats
+        .clone()
+        .filter(|c| c.id == MAXXING)
+        .chain(cats.filter(|c| c.id != MAXXING))
+    {
         let n = a.catalog.count_in(&cat.id);
         if n > 0 {
             make(&cat.id, &cat.title, n)?;
@@ -580,15 +613,23 @@ fn badge_card(a: &App, i: usize) -> Result<Element, JsValue> {
     let card = doc.create_element("button")?;
     card.set_attribute("type", "button")?;
     card.set_attribute("class", "card")?;
-    card.set_attribute("title", "Click to copy")?;
     card.set_attribute("data-index", &i.to_string())?;
-    card.append_child(&badge_img(
-        doc,
-        &render(&b.opts(&a.gallery.style)),
-        &b.alt(),
-    )?)?;
+    let svg = if b.unique.is_empty() {
+        card.set_attribute("title", "Click to copy")?;
+        render(&b.opts(&a.gallery.style))
+    } else {
+        card.set_attribute("class", "card unique")?;
+        card.set_attribute(
+            "title",
+            "Click to copy. Unique badges are drawn by hand, so they can't be edited",
+        )?;
+        badgemaxxing_core::unique::render(&b.unique, None).unwrap_or_default()
+    };
+    card.append_child(&badge_img(doc, &svg, &b.alt())?)?;
     let small = doc.create_element("small")?;
-    let caption = if b.author.is_empty() {
+    let caption = if !b.unique.is_empty() {
+        "Unique · not editable".to_string()
+    } else if b.author.is_empty() {
         a.catalog
             .categories
             .iter()
@@ -638,6 +679,228 @@ fn render_grid(app: &Shared) -> Result<(), JsValue> {
 }
 
 // ---------------------------------------------------------------- builder
+
+// ---------------------------------------------------------------- emoji picker
+
+/// The panel's grid: a tab's emoji, or what a search found. Tab 0 is the animated
+/// emoji; the others are `emoji::TABS`, one along.
+fn render_emoji(doc: &Document, tab: usize, query: &str) -> Result<(), JsValue> {
+    let tabs = by_id(doc, "emoji-tabs");
+    tabs.set_inner_html("");
+    let titles = std::iter::once(crate::emoji::ANIMATED_TAB)
+        .chain(crate::emoji::TABS.iter().map(|(title, _)| *title));
+    for (i, title) in titles.enumerate() {
+        let b = doc.create_element("button")?;
+        b.set_attribute("type", "button")?;
+        b.set_attribute("role", "tab")?;
+        b.set_attribute("data-tab", &i.to_string())?;
+        let on = query.trim().is_empty() && i == tab;
+        b.set_attribute("aria-selected", if on { "true" } else { "false" })?;
+        b.set_text_content(Some(title));
+        tabs.append_child(&b)?;
+    }
+    let searching = !query.trim().is_empty();
+    let grid = by_id(doc, "emoji-grid");
+    grid.set_inner_html("");
+    // the animated ones: on their tab, or first among search results
+    let on = checked_animations(doc);
+    let moving: Vec<Anim> = if searching {
+        crate::emoji::search_animated(query)
+    } else if tab == 0 {
+        crate::emoji::ANIMATED.iter().map(|(_, a, _)| *a).collect()
+    } else {
+        Vec::new()
+    };
+    if tab == 0 && !searching {
+        let note = doc.create_element("p")?;
+        note.set_attribute("class", "emoji-note")?;
+        note.set_text_content(Some("These move on the badge."));
+        grid.append_child(&note)?;
+    }
+    for a in &moving {
+        let Some((e, _, _)) = crate::emoji::ANIMATED.iter().find(|(_, x, _)| x == a) else {
+            continue;
+        };
+        let b = doc.create_element("button")?;
+        b.set_attribute("type", "button")?;
+        b.set_attribute("class", "live")?;
+        b.set_attribute("data-emoji-anim", a.name())?;
+        b.set_attribute("title", &format!("{} (animated)", a.describe()))?;
+        b.set_attribute("aria-label", &format!("{} (animated)", a.describe()))?;
+        b.set_attribute(
+            "aria-pressed",
+            if on.contains(a) { "true" } else { "false" },
+        )?;
+        b.set_text_content(Some(e));
+        grid.append_child(&b)?;
+    }
+    let found: Vec<(&str, &str)> = if !searching {
+        if tab == 0 {
+            Vec::new()
+        } else {
+            crate::emoji::TABS[tab - 1].1.to_vec()
+        }
+    } else {
+        let all: Vec<(&str, &str)> = crate::emoji::TABS
+            .iter()
+            .flat_map(|(_, set)| set.iter().copied())
+            .collect();
+        crate::emoji::search(query)
+            .into_iter()
+            .filter_map(|e| all.iter().find(|(x, _)| *x == e).copied())
+            .collect()
+    };
+    if found.is_empty() && moving.is_empty() {
+        let p = doc.create_element("p")?;
+        p.set_attribute("class", "empty")?;
+        p.set_text_content(Some("Nothing here. Try your system's emoji picker."));
+        grid.append_child(&p)?;
+    }
+    for (e, names) in found {
+        let b = doc.create_element("button")?;
+        b.set_attribute("type", "button")?;
+        b.set_attribute("data-emoji", e)?;
+        // the first word names it, for screen readers and on hover
+        let name = names.split(' ').next().unwrap_or(e);
+        b.set_attribute("title", name)?;
+        b.set_attribute("aria-label", name)?;
+        b.set_text_content(Some(e));
+        grid.append_child(&b)?;
+    }
+    Ok(())
+}
+
+fn set_emoji_panel(doc: &Document, open: bool) {
+    by_id(doc, "emoji-panel")
+        .unchecked_into::<HtmlElement>()
+        .set_hidden(!open);
+    let _ = by_id(doc, "emoji-open")
+        .set_attribute("aria-expanded", if open { "true" } else { "false" });
+}
+
+fn init_emoji(app: &Shared) -> Result<(), JsValue> {
+    let doc = app.borrow().doc.clone();
+    let tab = Rc::new(Cell::new(0usize));
+    render_emoji(&doc, 0, "")?;
+    {
+        let (doc2, tab) = (doc.clone(), tab.clone());
+        on(&by_id(&doc, "emoji-open"), "click", move |_| {
+            let open = by_id(&doc2, "emoji-panel")
+                .unchecked_into::<HtmlElement>()
+                .hidden();
+            set_emoji_panel(&doc2, open);
+            if open {
+                // fresh each time, so the animated emoji show what's ticked now
+                let q = input(&doc2, "emoji-search").value();
+                report(render_emoji(&doc2, tab.get(), &q));
+                // on phones the keyboard would cover the sheet, so search waits for a tap there
+                let wide = window()
+                    .inner_width()
+                    .ok()
+                    .and_then(|w| w.as_f64())
+                    .is_some_and(|w| w > 560.0);
+                if wide {
+                    let _ = input(&doc2, "emoji-search").focus();
+                }
+            }
+        });
+    }
+    {
+        let (doc2, tab) = (doc.clone(), tab.clone());
+        on(&by_id(&doc, "emoji-tabs"), "click", move |e| {
+            let Some(i) = closest(&e, "[data-tab]")
+                .and_then(|b| b.get_attribute("data-tab"))
+                .and_then(|v| v.parse::<usize>().ok())
+            else {
+                return;
+            };
+            tab.set(i);
+            input(&doc2, "emoji-search").set_value("");
+            report(render_emoji(&doc2, i, ""));
+        });
+    }
+    {
+        let (doc2, tab) = (doc.clone(), tab.clone());
+        on(&by_id(&doc, "emoji-search"), "input", move |_| {
+            let q = input(&doc2, "emoji-search").value();
+            report(render_emoji(&doc2, tab.get(), &q));
+        });
+    }
+    // picking one (or none) fills the field, like typing it would
+    // an animated one ticks its animation instead, and replaces whatever emoji was there
+    let pick = {
+        let app = app.clone();
+        move |value: &str, moving: Option<&str>| {
+            let doc = app.borrow().doc.clone();
+            for (_, a, _) in crate::emoji::ANIMATED {
+                if let Some(cb) = doc.get_element_by_id(&format!("anim-{}", a.name())) {
+                    cb.unchecked_into::<HtmlInputElement>()
+                        .set_checked(moving == Some(a.name()));
+                }
+            }
+            input(&doc, "b-emoji").set_value(value);
+            read_builder(&app);
+            set_emoji_panel(&doc, false);
+            let _ = by_id(&doc, "emoji-open")
+                .unchecked_into::<HtmlElement>()
+                .focus();
+        }
+    };
+    {
+        let pick = pick.clone();
+        on(&by_id(&doc, "emoji-grid"), "click", move |e| {
+            if let Some(v) = closest(&e, "[data-emoji]").and_then(|b| b.get_attribute("data-emoji"))
+            {
+                pick(&v, None);
+            } else if let Some(a) =
+                closest(&e, "[data-emoji-anim]").and_then(|b| b.get_attribute("data-emoji-anim"))
+            {
+                pick("", Some(&a));
+            }
+        });
+    }
+    on(&by_id(&doc, "emoji-clear"), "click", move |_| {
+        pick("", None)
+    });
+    // a click anywhere else, or Escape, closes it
+    {
+        let doc2 = doc.clone();
+        on(
+            &doc.document_element().ok_or("no <html>")?,
+            "click",
+            move |e| {
+                // a tab redraws the panel as it's clicked, so its button may be gone from
+                // the page by now: that click came from inside, so it doesn't count
+                let gone = e
+                    .target()
+                    .and_then(|t| t.dyn_into::<web_sys::Node>().ok())
+                    .is_some_and(|n| !n.is_connected());
+                if !gone && closest(&e, ".emoji-cell").is_none() {
+                    set_emoji_panel(&doc2, false);
+                }
+            },
+        );
+    }
+    {
+        let doc2 = doc.clone();
+        on(
+            &doc.document_element().ok_or("no <html>")?,
+            "keydown",
+            move |e| {
+                let open = !by_id(&doc2, "emoji-panel")
+                    .unchecked_into::<HtmlElement>()
+                    .hidden();
+                if open && e.unchecked_ref::<web_sys::KeyboardEvent>().key() == "Escape" {
+                    set_emoji_panel(&doc2, false);
+                    let _ = by_id(&doc2, "emoji-open")
+                        .unchecked_into::<HtmlElement>()
+                        .focus();
+                }
+            },
+        );
+    }
+    Ok(())
+}
 
 /// What a builder button copies: `(text, confirmation)`, or a message saying why it can't.
 type CopyAction = fn(&App) -> Result<(String, String), String>;
@@ -963,6 +1226,12 @@ async fn run_check(app: &Shared) -> Result<(), JsValue> {
             "That's not a repo, chief. Try owner/repo, or paste its github.com link.",
         );
     };
+    // this very site's repo isn't measured: it's simply the best one
+    if owner.eq_ignore_ascii_case(REPO.0) && repo.eq_ignore_ascii_case(REPO.1) {
+        show_own_repo(&doc)?;
+        award(app, "meta");
+        return Ok(());
+    }
     check_message(&doc, &format!("Measuring the drip on {owner}/{repo}…"))?;
     match fetch_readme(&owner, &repo).await {
         Ok(html) => finish_check(app, &owner, &repo, &readme::Report::from_html(&html)),
@@ -1024,6 +1293,38 @@ async fn fetch_readme(owner: &str, repo: &str) -> Result<String, String> {
 }
 
 /// A one-line status (working, or what went wrong), replacing any earlier result.
+/// badgemaxxing's own repo: (owner, name).
+const REPO: (&str, &str) = ("I-Azy-I", "badgemaxxing");
+
+/// What the check says about badgemaxxing's own README, instead of a score.
+fn show_own_repo(doc: &Document) -> Result<(), JsValue> {
+    let out = by_id(doc, "check-result");
+    out.set_inner_html("");
+    let card = doc.create_element("div")?;
+    card.set_attribute("class", "check-self")?;
+    let title = doc.create_element("p")?;
+    title.set_attribute("class", "check-self-title")?;
+    title.set_text_content(Some("Oh, this one."));
+    let text = doc.create_element("p")?;
+    text.set_text_content(Some(
+        "No measuring needed: this is a certified GOAT repo, maxxed all the way out. 10/10, would star again.",
+    ));
+    let star = doc.create_element("a")?;
+    star.set_attribute("class", "star-link")?;
+    star.set_attribute("href", &format!("https://github.com/{}/{}", REPO.0, REPO.1))?;
+    star.set_attribute("rel", "noopener")?;
+    star.set_attribute("target", "_blank")?;
+    star.set_text_content(Some("⭐ Star it on GitHub"));
+    card.append_child(&title)?;
+    card.append_child(&text)?;
+    card.append_child(&star)?;
+    out.append_child(&card)?;
+    by_id(doc, "check-suggest-wrap")
+        .unchecked_into::<HtmlElement>()
+        .set_hidden(true);
+    Ok(())
+}
+
 fn check_message(doc: &Document, msg: &str) -> Result<(), JsValue> {
     let out = by_id(doc, "check-result");
     out.set_inner_html("");

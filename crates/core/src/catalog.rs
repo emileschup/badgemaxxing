@@ -39,6 +39,9 @@ pub struct Badge {
     pub category: String,
     /// Only community badges have one.
     pub author: String,
+    /// For a unique badge (see [`crate::unique`]): its slug. It's drawn by hand, so it
+    /// can't be opened in the editor.
+    pub unique: String,
 }
 
 impl Badge {
@@ -150,6 +153,25 @@ impl Catalog {
             let Some(cat) = categories.last() else {
                 return Err(format!("catalog.txt:{line_no}: badge before any category"));
             };
+            // `!slug`: a unique badge, which says and looks like what unique.rs draws
+            if let Some(slug) = line.strip_prefix('!') {
+                let Some(e) = crate::unique::find(slug.trim()) else {
+                    return Err(format!(
+                        "catalog.txt:{line_no}: no unique badge '{}'",
+                        slug.trim()
+                    ));
+                };
+                badges.push(Badge {
+                    label: e.label.to_string(),
+                    message: e.message.to_string(),
+                    color: e.color.to_string(),
+                    emoji: String::new(),
+                    category: cat.id.clone(),
+                    author: String::new(),
+                    unique: e.slug.to_string(),
+                });
+                continue;
+            }
             let f: Vec<&str> = line.split('|').map(str::trim).collect();
             if f.len() < 2 || f.len() > 4 {
                 return Err(format!(
@@ -168,6 +190,7 @@ impl Catalog {
                 emoji: f.get(3).copied().unwrap_or("").to_string(),
                 category: cat.id.clone(),
                 author: String::new(),
+                unique: String::new(),
             };
             check_row(line_no, "catalog.txt", &badge)?;
             badges.push(badge);
@@ -199,6 +222,7 @@ impl Catalog {
                 emoji: get(3).to_string(),
                 category: COMMUNITY_ID.to_string(),
                 author: get(4).to_string(),
+                unique: String::new(),
             };
             check_row(line_no, "community.txt", &badge)?;
             badges.push(badge);
@@ -246,9 +270,15 @@ impl Catalog {
             .filter(|(_, b)| category.is_none_or(|c| b.category == c))
             .filter(|(_, b)| {
                 q.is_empty()
-                    || format!("{} {} {}", b.label, b.message, b.category)
-                        .to_lowercase()
-                        .contains(&q)
+                    || format!(
+                        "{} {} {} {}",
+                        b.label,
+                        b.message,
+                        b.category,
+                        if b.unique.is_empty() { "" } else { "unique" }
+                    )
+                    .to_lowercase()
+                    .contains(&q)
             })
             .map(|(i, _)| i)
             .collect()
@@ -274,8 +304,21 @@ mod tests {
     #[test]
     fn the_original_catalog_plus_the_tech_stack() {
         let c = Catalog::get();
-        // the 318 badges ported from the JS catalog, plus the one-field tech stack badges
-        assert_eq!(c.badges.len(), 318 + c.count_in("techstack"));
+        // the 318 badges ported from the JS catalog, the one-field tech stack badges,
+        // and the newer Maxxing ones: 14 badges and every unique badge
+        assert_eq!(
+            c.badges.len(),
+            318 + c.count_in("techstack") + 14 + crate::unique::BADGES.len()
+        );
+        // every unique badge is in the gallery once
+        for e in &crate::unique::BADGES {
+            assert_eq!(
+                c.badges.iter().filter(|b| b.unique == e.slug).count(),
+                1,
+                "{}",
+                e.slug
+            );
+        }
         assert!(c.count_in("techstack") >= 60);
         assert_eq!(c.count_in("status"), 31);
         assert_eq!(c.count_in("stack"), 47);

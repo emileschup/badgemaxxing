@@ -6,7 +6,7 @@
 
 use badgemaxxing_core::{
     catalog::{Badge, Catalog},
-    levels, trophies,
+    levels, trophies, unique,
     uri::{parse_request, Parsed},
 };
 
@@ -85,7 +85,8 @@ pub fn badge_service(url: &str) -> Option<&'static str> {
     let service = match host {
         _ if path.contains("/badge/v1/")
             || path.starts_with("/badgemaxxing")
-            || path.starts_with("/badgemaxxer/") =>
+            || path.starts_with("/badgemaxxer/")
+            || path.starts_with("/unique/") =>
         {
             "badgemaxxing"
         }
@@ -142,6 +143,8 @@ fn level_badge(path: &str) -> Option<usize> {
 pub const LOGO_POINTS: usize = 10;
 /// An achievement trophy.
 pub const TROPHY_POINTS: usize = 7;
+/// A unique badge from the gallery.
+pub const UNIQUE_POINTS: usize = 8;
 
 /// What one badge is worth, and why in a few words; `None` points is infinite.
 ///
@@ -165,6 +168,13 @@ pub fn score(url: &str, service: &str, catalog: &Catalog) -> (Option<usize>, Str
         .is_some_and(trophies::is_secret);
     if secret {
         return (Some(TROPHY_POINTS), "a trophy".into());
+    }
+    let unique = path
+        .strip_prefix("/unique/")
+        .and_then(|t| t.split(['?', '#']).next())
+        .and_then(|t| unique::find(t.strip_suffix(".svg").unwrap_or(t)));
+    if unique.is_some() {
+        return (Some(UNIQUE_POINTS), "a unique badge".into());
     }
     if path.starts_with("/badgemaxxing") {
         return (Some(LOGO_POINTS), "the badgemaxxing logo".into());
@@ -461,7 +471,11 @@ mod tests {
             p("https://bm.dev/badge/v1/build-passing-brightgreen.svg"),
             Some(3)
         );
-        let vibe = c.badges.iter().find(|b| b.category == "maxxing").unwrap();
+        let vibe = c
+            .badges
+            .iter()
+            .find(|b| b.category == "maxxing" && b.unique.is_empty())
+            .unwrap();
         let vibe_url = format!(
             "https://bm.dev{}",
             badgemaxxing_core::uri::build_badge_url(
@@ -487,6 +501,11 @@ mod tests {
         assert_eq!(p("https://bm.dev/badgemaxxing.svg"), Some(LOGO_POINTS));
         let trophy = format!("https://bm.dev/{}", trophies::badge_path("taste").unwrap());
         assert_eq!(p(&trophy), Some(TROPHY_POINTS));
+        assert_eq!(p("https://bm.dev/unique/aura.svg"), Some(UNIQUE_POINTS));
+        assert_eq!(
+            p("https://bm.dev/unique/aura.svg?size=2"),
+            Some(UNIQUE_POINTS)
+        );
         let level = |n: usize| format!("https://bm.dev/{}", levels::badge_path(n).unwrap());
         assert_eq!(p(&level(1)), Some(5));
         assert_eq!(p(&level(2)), Some(7));
@@ -524,7 +543,7 @@ mod tests {
             "badgemaxxing badge, 2 animations"
         );
         assert_eq!(
-            why("https://bm.dev/badge/v1/vibe-coded-bf3989.svg?anim=fire"),
+            why("https://bm.dev/badge/v1/works-on_my_machine-e36209.svg?anim=fire"),
             "Maxxing badge, 1 animation"
         );
         assert_eq!(

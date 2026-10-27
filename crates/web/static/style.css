@@ -90,6 +90,11 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 }
 .chip:hover { color: var(--ink); border-color: var(--line-strong); }
 .chip[aria-selected="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+/* the Maxxing chip is a badge of its own */
+.chip.chip-badge { padding: 0; border: 0; border-radius: 4px; background: none; line-height: 0; transition: transform .15s; }
+.chip.chip-badge img { display: block; height: 24px; width: auto; }
+.chip.chip-badge:hover { transform: translateY(-1px); }
+.chip.chip-badge[aria-selected="true"] { background: none; outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- top bar */
 .top {
@@ -104,6 +109,12 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .nav a { padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
 .nav a:hover { color: var(--ink); background: var(--sunken); }
+/* the repo link: an icon and a word, set apart from the section links */
+.repo { display: inline-flex; align-items: center; gap: 6px; }
+.repo svg { flex: none; }
+.nav .repo { margin-left: 6px; border: 1px solid var(--line); }
+.foot .repo { color: var(--muted); text-decoration: none; }
+.foot .repo:hover { color: var(--ink); }
 .count { font: 12px var(--mono); color: var(--faint); margin-left: 2px; }
 
 /* ---------------------------------------------------------------- hero */
@@ -327,8 +338,12 @@ label.compact small { flex-basis: 100%; padding-left: 24px; font-size: 12px; fon
   text-align: left; cursor: pointer; white-space: normal;
   background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); font-weight: 400;
 }
+.card.unique { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 60%); }
+.card.unique small { color: var(--accent); font-weight: 600; }
 .card:hover { border-color: var(--line-strong); background: var(--surface); }
 .card img { height: 22px; max-width: 100%; object-fit: contain; object-position: left center; }
+/* unique badges carry room for their effects around them, so they keep their own size */
+.card.unique img { height: auto; max-height: 48px; }
 .card small { max-width: 100%; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card.copied { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
 .empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--muted); }
@@ -343,6 +358,51 @@ pre {
   margin: 0; padding: 14px 16px; overflow-x: auto; white-space: pre;
   font-size: 13px; line-height: 1.6; color: var(--ink);
   background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------- emoji picker */
+.emoji-cell { position: relative; min-width: 0; }
+.emoji-field { display: flex; min-width: 0; }
+.emoji-field input { flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.emoji-open {
+  flex: none; min-height: 0; padding: 0 10px; font-size: 18px; line-height: 1;
+  border: 1px solid var(--line); border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--sunken);
+}
+.emoji-open:hover, .emoji-open[aria-expanded="true"] { background: var(--accent-soft); }
+.emoji-panel {
+  position: absolute; z-index: 15; top: calc(100% + 6px); right: 0; width: min(330px, 86vw);
+  display: grid; gap: 8px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 48px rgba(0, 0, 0, .2);
+}
+.emoji-panel[hidden] { display: none; }
+.emoji-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.emoji-tabs::-webkit-scrollbar { display: none; }
+.emoji-tabs button { flex: none; min-height: 28px; padding: 2px 9px; font-size: 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.emoji-tabs button[aria-selected="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; max-height: 216px; overflow-y: auto; }
+.emoji-grid button { min-height: 36px; padding: 0; font-size: 20px; line-height: 1; border: 0; border-radius: var(--radius-sm); background: none; }
+.emoji-grid button:hover, .emoji-grid button:focus-visible { background: var(--accent-soft); }
+.emoji-grid .emoji-note { grid-column: 1 / -1; margin: 2px 2px 4px; font-size: 12px; color: var(--muted); }
+/* animated emoji wiggle in the picker too, so it's clear they move */
+.emoji-grid .live { animation: emoji-live 1.6s ease-in-out infinite; }
+.emoji-grid .live:nth-child(odd) { animation-delay: -.8s; }
+.emoji-grid .live[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+@keyframes emoji-live { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-6deg); } 75% { transform: translateY(0) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .emoji-grid .live { animation: none; } }
+.emoji-grid .empty { grid-column: 1 / -1; margin: 8px 0; font-size: 13px; color: var(--faint); text-align: center; }
+.emoji-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--faint); }
+.emoji-foot kbd { font: 10px var(--mono); padding: 0 3px; border: 1px solid var(--line); border-radius: 3px; }
+.emoji-foot button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+@media (max-width: 560px) {
+  /* a sheet from the bottom on phones, with bigger targets */
+  .emoji-panel {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; z-index: 40;
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .25);
+  }
+  .emoji-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); max-height: 40vh; }
+  .emoji-grid button { min-height: 44px; font-size: 24px; }
+  .emoji-foot > span { display: none; }
 }
 
 /* ---------------------------------------------------------------- the badge, kept in view on narrow screens */
@@ -366,6 +426,20 @@ pre {
 /* wide screens keep the real preview in view, so the bar isn't needed */
 @media (min-width: 901px) { .mini-preview { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .mini-preview { animation: none; } }
+
+/* the check on badgemaxxing's own repo: no score, just the truth */
+.check-self {
+  display: grid; justify-items: start; gap: 8px; margin-top: 4px; padding: 20px;
+  border: 1px solid color-mix(in srgb, #e3b341 55%, var(--line)); border-radius: var(--radius);
+  background: linear-gradient(150deg, color-mix(in srgb, #e3b341 16%, var(--surface)), var(--surface) 70%);
+}
+.check-self p { margin: 0; color: var(--muted); }
+.check-self .check-self-title { font-size: 22px; font-weight: 700; color: var(--ink); }
+.star-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 9px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--on-ink); font-weight: 600; text-decoration: none;
+}
+.star-link:hover { opacity: .88; }
 
 /* ---------------------------------------------------------------- footer and toast */
 .foot { padding: 32px 0 48px; color: var(--faint); font-size: 14px; }
