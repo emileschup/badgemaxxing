@@ -1,0 +1,4 @@
+[alias]
+# cargo xtask web   -> build the browser app (Rust -> wasm) into web/dist
+# cargo xtask dev   -> build it, then run the server on http://localhost:8787
+xtask = "run --package xtask --"
