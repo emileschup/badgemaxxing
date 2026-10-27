@@ -10,3 +10,6 @@ publish.workspace = true
 [dependencies]
 # the library form of the wasm-bindgen CLI, so nobody has to install it separately
 wasm-bindgen-cli-support.workspace = true
+# precompressed copies of the page's files, so the server never compresses them per visit
+flate2 = "1"
+brotli = "8"

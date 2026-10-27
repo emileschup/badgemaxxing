@@ -29,7 +29,11 @@ use badgemaxxing_core::{
     uri::{parse_request, Parsed},
     BadgeOpts,
 };
-use tower_http::{services::ServeDir, set_header::SetResponseHeaderLayer};
+use tower_http::{
+    compression::{CompressionLayer, CompressionLevel},
+    services::ServeDir,
+    set_header::SetResponseHeaderLayer,
+};
 
 /// An SVG served on its own can never run script or load anything.
 const CSP: &str = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
@@ -117,7 +121,11 @@ async fn healthz() -> &'static str {
 
 /// Build the router. `static_dir` is the folder produced by `cargo xtask web`.
 pub fn app(static_dir: impl Into<PathBuf>) -> Router {
-    let files = ServeDir::new(static_dir.into()).append_index_html_on_directories(true);
+    // the page's files come compressed from the build (`.br`, `.gz`), so they're sent as is
+    let files = ServeDir::new(static_dir.into())
+        .append_index_html_on_directories(true)
+        .precompressed_br()
+        .precompressed_gzip();
     Router::new()
         .route("/healthz", get(healthz))
         .route("/badge.svg", get(badge))
@@ -137,4 +145,7 @@ pub fn app(static_dir: impl Into<PathBuf>) -> Router {
             X_CONTENT_TYPE_OPTIONS,
             HeaderValue::from_static("nosniff"),
         ))
+        // badges are compressed as they're made (a light level: they're small, and many);
+        // anything already compressed is left alone
+        .layer(CompressionLayer::new().quality(CompressionLevel::Precise(4)))
 }

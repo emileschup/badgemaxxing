@@ -15,7 +15,7 @@ path = "src/main.rs"
 badgemaxxing-core.workspace = true
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
-tower-http = { version = "0.6", features = ["fs", "set-header"] }
+tower-http = { version = "0.6", features = ["fs", "set-header", "compression-br", "compression-gzip"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

@@ -302,7 +302,7 @@ install|dotnet add|#512bd4
 install|docker pull|#2496ed
 
 ## maxxing | Maxxing | #bf3989
-!aura
+!farming
 !blackhole
 !melt
 !shatter
@@ -366,20 +366,20 @@ dog|approved|#e36209|🐶
 rubber duck|debugged|#dfb317|🦆
 senior dev|probably|#0969da
 10x|engineer|#8250df
-aura|+1000|#7c3aed|✨
-mewing|streak 365|#6639ba|🤫
-rizz|unspoken|#bf3989|😏
-sigma|grindset|#24292f|🐺
-lock in|mode|#0969da|🔒
-goated|with the sauce|#2da44e|🐐
-no cap|fr fr|#e36209|🧢
-it's giving|production ready|#bf3989|💅
-cooked|fully|#a40e26|🍳
 NPC|not me|#6e7781|🤖
-brainrot|certified|#8250df|🧠
 touch grass|pending|#2da44e|🌱
-looksmaxxing|the README|#ec4899|✨
-locked|in since 3am|#24292f|🔐
+tokens|maxxed|#8250df|🪙
+tokenmaxxing|daily|#6639ba|🪙
+tokens burned|1M today|#cf222e|🔥
+API bill|don't ask|#cf222e|💸
+spent|$420 in tokens|#a40e26|💸
+prompt|longer than the code|#d29922|📜
+context window|200K and counting|#0969da|🧠
+rate limited|again|#e36209|⏳
+output|truncated…|#6e7781|✂️
+prompt cache|hit|#2da44e|⚡
+reasoning|max effort|#6639ba|🧠
+tokens|well spent (allegedly)|#d29922
 
 ## quality | Quality & trust | #1a7f37
 type|safe|#3178c6

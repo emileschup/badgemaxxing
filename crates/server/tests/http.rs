@@ -279,3 +279,30 @@ async fn unique_badges_are_served_by_name() {
         StatusCode::NOT_FOUND
     );
 }
+
+#[tokio::test]
+async fn badges_are_compressed_for_browsers_that_ask() {
+    let uri = "/badge/v1/vibes-immaculate-ec4899.svg?anim=fire,sparkle";
+    for enc in ["br", "gzip"] {
+        let res = app()
+            .oneshot(
+                Request::builder()
+                    .uri(uri)
+                    .header(header::ACCEPT_ENCODING, enc)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        assert_eq!(header_of(&res, header::CONTENT_ENCODING), enc);
+        assert!(header_of(&res, header::VARY).contains("accept-encoding"));
+        // still the same locked-down SVG
+        assert!(header_of(&res, header::CONTENT_TYPE).starts_with("image/svg+xml"));
+        assert!(header_of(&res, header::CONTENT_SECURITY_POLICY).contains("default-src 'none'"));
+    }
+    // and plain for those that don't
+    let res = get(uri).await;
+    assert!(res.headers().get(header::CONTENT_ENCODING).is_none());
+    assert!(text(res).await.starts_with("<svg"));
+}

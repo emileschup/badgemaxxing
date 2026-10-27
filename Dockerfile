@@ -4,6 +4,8 @@
 FROM rust:1-slim AS build
 WORKDIR /app
 RUN rustup target add wasm32-unknown-unknown
+# binaryen's wasm-opt makes the browser app a smaller download (the build skips it if missing)
+RUN apt-get update && apt-get install -y --no-install-recommends binaryen && rm -rf /var/lib/apt/lists/*
 COPY Cargo.toml Cargo.lock ./
 COPY .cargo ./.cargo
 COPY crates ./crates

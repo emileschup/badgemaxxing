@@ -53,8 +53,9 @@ pub fn snippet(format: Format, url: &str, alt: &str) -> String {
                 .replace('\\', "\\\\")
                 .replace('[', "\\[")
                 .replace(']', "\\]");
-            // a ")" in a URL would end the Markdown link early
-            format!("![{alt}]({})", url.replace(')', "%29"))
+            // brackets in a URL would end the Markdown link early, or open one that never
+            // ends (GitHub pairs them up), so both are written encoded
+            format!("![{alt}]({})", url.replace('(', "%28").replace(')', "%29"))
         }
     }
 }
@@ -131,7 +132,7 @@ mod tests {
         );
         assert_eq!(
             snippet(Format::Markdown, "https://x/(a).svg", "[x] \\ y"),
-            "![\\[x\\] \\\\ y](https://x/(a%29.svg)"
+            "![\\[x\\] \\\\ y](https://x/%28a%29.svg)"
         );
     }
 

@@ -549,7 +549,7 @@ mod tests {
         assert_eq!(p("https://bm.dev/badgemaxxing.svg"), Some(LOGO_POINTS));
         let trophy = format!("https://bm.dev/{}", trophies::badge_path("taste").unwrap());
         assert_eq!(p(&trophy), Some(TROPHY_POINTS));
-        assert_eq!(p("https://bm.dev/unique/aura.svg"), Some(UNIQUE_POINTS));
+        assert_eq!(p("https://bm.dev/unique/farming.svg"), Some(UNIQUE_POINTS));
         assert_eq!(
             p("https://bm.dev/unique/aura.svg?size=2"),
             Some(UNIQUE_POINTS)

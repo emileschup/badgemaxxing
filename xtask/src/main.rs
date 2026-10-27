@@ -118,6 +118,9 @@ fn build_web(debug: bool, features: &[&str]) -> Result<PathBuf, String> {
         .out_name("badgemaxxing_web")
         .generate(&out)
         .map_err(|e| format!("wasm-bindgen: {e}"))?;
+    if !debug {
+        shrink_wasm(&out.join("badgemaxxing_web_bg.wasm"));
+    }
 
     // 3. the page itself
     let static_dir = root.join("crates/web/static");
@@ -133,10 +136,14 @@ fn build_web(debug: bool, features: &[&str]) -> Result<PathBuf, String> {
         }
     }
 
+    // 4. compressed copies, which the server sends to browsers that accept them
+    precompress(&out)?;
+
     let size = |f: &str| fs::metadata(out.join(f)).map(|m| m.len()).unwrap_or(0);
     println!(
-        "built dist/: badgemaxxing_web_bg.wasm {} KB, badgemaxxing_web.js {} KB (generated loader), and the page from crates/web/static",
+        "built dist/: badgemaxxing_web_bg.wasm {} KB ({} KB with brotli), badgemaxxing_web.js {} KB (generated loader), and the page from crates/web/static",
         size("badgemaxxing_web_bg.wasm") / 1024,
+        size("badgemaxxing_web_bg.wasm.br") / 1024,
         size("badgemaxxing_web.js") / 1024,
     );
     if !features.is_empty() {
@@ -146,6 +153,81 @@ fn build_web(debug: bool, features: &[&str]) -> Result<PathBuf, String> {
         );
     }
     Ok(out)
+}
+
+/// Optimize the wasm for size with binaryen's `wasm-opt`, if it's installed. It's
+/// only a smaller download: without it (or if it fails) the build carries on as is.
+fn shrink_wasm(wasm: &Path) {
+    let before = fs::metadata(wasm).map(|m| m.len()).unwrap_or(0);
+    let shrunk = wasm.with_extension("opt.wasm");
+    // the WebAssembly features rustc's wasm target uses, which every current browser has
+    let status = Command::new("wasm-opt")
+        .args([
+            "-Oz",
+            "--enable-bulk-memory",
+            "--enable-nontrapping-float-to-int",
+            "--enable-sign-ext",
+            "--enable-mutable-globals",
+            "--enable-reference-types",
+            "--enable-multivalue",
+        ])
+        .arg(wasm)
+        .arg("-o")
+        .arg(&shrunk)
+        .status();
+    match status {
+        Ok(s) if s.success() && fs::rename(&shrunk, wasm).is_ok() => {
+            let after = fs::metadata(wasm).map(|m| m.len()).unwrap_or(0);
+            println!("wasm-opt: {} KB -> {} KB", before / 1024, after / 1024);
+        }
+        Ok(_) => {
+            let _ = fs::remove_file(&shrunk);
+            println!("note: wasm-opt failed, so the wasm isn't size-optimized (it still works)");
+        }
+        Err(_) => println!(
+            "note: wasm-opt isn't installed, so the wasm isn't size-optimized (install binaryen to shrink it)"
+        ),
+    }
+}
+
+/// Write `.gz` and `.br` copies of the page's files next to them, at the strongest
+/// settings: it's done once here, and the server just picks the one a browser takes.
+fn precompress(out: &Path) -> Result<(), String> {
+    use std::io::Write;
+    let entries = fs::read_dir(out).map_err(|e| format!("reading {}: {e}", out.display()))?;
+    for entry in entries {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        let wanted = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| ["wasm", "js", "css", "html", "svg", "json"].contains(&e));
+        if !path.is_file() || !wanted {
+            continue;
+        }
+        let data = fs::read(&path).map_err(|e| format!("reading {}: {e}", path.display()))?;
+        let with = |ext: &str| {
+            let mut name = path.clone().into_os_string();
+            name.push(ext);
+            PathBuf::from(name)
+        };
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+        gz.write_all(&data).map_err(|e| e.to_string())?;
+        let gz = gz.finish().map_err(|e| e.to_string())?;
+        fs::write(with(".gz"), gz).map_err(|e| e.to_string())?;
+        let mut br = Vec::new();
+        brotli::BrotliCompress(
+            &mut &data[..],
+            &mut br,
+            &brotli::enc::BrotliEncoderParams {
+                quality: 11,
+                lgwin: 22,
+                ..Default::default()
+            },
+        )
+        .map_err(|e| e.to_string())?;
+        fs::write(with(".br"), br).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 fn run_server() -> Result<(), String> {

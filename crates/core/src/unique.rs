@@ -1,6 +1,6 @@
 //! Unique badges: hand-drawn Maxxing badges with effects no badge link can stack.
 //!
-//! A counter that rolls up to infinity, letters falling into a black hole, a badge
+//! A star counter that rolls up to infinity, letters falling into a black hole, a badge
 //! that shatters and puts itself back together, one that pops like a balloon...
 //! Like the trophies, each is drawn by hand, so they can't take a style, a color or
 //! more animations: they're in the gallery as they are, served at
@@ -23,11 +23,11 @@ pub struct Unique {
 
 pub const BADGES: [Unique; 18] = [
     Unique {
-        slug: "aura",
-        label: "aura",
+        slug: "farming",
+        label: "stars",
         message: "farming",
-        color: "#7c3aed",
-        draw: aura_farming,
+        color: "#d4a017",
+        draw: stars_farming,
     },
     Unique {
         slug: "blackhole",
@@ -151,6 +151,8 @@ pub const BADGES: [Unique; 18] = [
 ];
 
 pub fn find(slug: &str) -> Option<&'static Unique> {
+    // "aura" was the first name of stars | farming; its links still work
+    let slug = if slug == "aura" { "farming" } else { slug };
     BADGES.iter().find(|e| e.slug == slug)
 }
 
@@ -177,11 +179,11 @@ const BLUR: &str = "<filter id=\"bl\" x=\"-50%\" y=\"-50%\" width=\"200%\" heigh
 
 // ---------------------------------------------------------------- the badges
 
-/// "aura | farming": the counter rolls +10, +100, +1K… up to +∞, the badge levitates
-/// and a violet aura rises off it.
-fn aura_farming(size: Option<u16>) -> String {
+/// "stars | farming": the counter rolls +10, +100, +1K… up to +∞, the badge levitates
+/// in a golden glow and little stars rise off it.
+fn stars_farming(size: Option<u16>) -> String {
     const STEPS: [&str; 6] = ["+10", "+100", "+1K", "+10K", "+1M", "+∞"];
-    let label = "aura";
+    let label = "stars";
     let lw = (width(label) + 12.0).round();
     let widest = STEPS.iter().map(|s| width(s)).fold(0.0, f64::max);
     let mw = (widest + 26.0).round();
@@ -215,13 +217,11 @@ fn aura_farming(size: Option<u16>) -> String {
     css.push_str(REDUCED);
     let mut r = scatter(7);
     let mut wisps = String::new();
-    for i in 0..((w / 5.0) as usize).clamp(8, 30) {
-        let fill = ["#c084fc", "#a855f7", "#e9d5ff", "#7c3aed"][i % 4];
+    for i in 0..((w / 6.0) as usize).clamp(8, 24) {
+        let fill = ["#ffd33d", "#fff3b0", "#f0b429", "#ffe066"][i % 4];
         wisps.push_str(&format!(
-            "<ellipse class=\"ws\" cx=\"{}\" cy=\"8\" rx=\"{}\" ry=\"{}\" fill=\"{fill}\" filter=\"url(#bl)\" style=\"animation-delay:-{}s;animation-duration:{}s\"/>",
-            num(r(1.0, w - 1.0)),
-            num(r(2.4, 3.8)),
-            num(r(4.0, 6.5)),
+            "<path class=\"ws\" d=\"{}\" fill=\"{fill}\" style=\"animation-delay:-{}s;animation-duration:{}s\"/>",
+            star_path(r(2.0, w - 2.0), 8.0, r(1.6, 2.8)),
             num(r(0.0, 2.0)),
             num(r(1.5, 2.3))
         ));
@@ -237,17 +237,17 @@ fn aura_farming(size: Option<u16>) -> String {
         .collect();
     let body = format!(
         "<defs>{BLUR}<clipPath id=\"rc\"><rect x=\"{lw}\" width=\"{mw}\" height=\"{H}\"/></clipPath>\
-<linearGradient id=\"am\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8b3dff\"/><stop offset=\"1\" stop-color=\"#5b21b6\"/></linearGradient></defs>\
-<g class=\"lv\"><rect class=\"gp\" x=\"-2\" y=\"-2\" width=\"{}\" height=\"24\" rx=\"5\" fill=\"#a855f7\" filter=\"url(#bl)\"/>{wisps}\
+<linearGradient id=\"am\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0b429\"/><stop offset=\"1\" stop-color=\"#b7791f\"/></linearGradient></defs>\
+<g class=\"lv\"><rect class=\"gp\" x=\"-2\" y=\"-2\" width=\"{}\" height=\"24\" rx=\"5\" fill=\"#ffd33d\" filter=\"url(#bl)\"/>{wisps}\
 {}{}<g clip-path=\"url(#rc)\"><g class=\"rl\">{reel}</g></g>\
-<path class=\"up\" d=\"M{},12 l3,-5 l3,5 h-2 v2.5 h-2 v-2.5z\" fill=\"#e9d5ff\"/></g>",
+<path class=\"up\" d=\"M{},12 l3,-5 l3,5 h-2 v2.5 h-2 v-2.5z\" fill=\"#fff3b0\"/></g>",
         w + 4.0,
-        backdrop(lw, mw, "#1e1030", "url(#am)", ""),
+        backdrop(lw, mw, "#2b2410", "url(#am)", ""),
         text(lw / 2.0, label, "#ffffff"),
         num(w - 12.0),
     );
     svg(
-        "aura: farming",
+        "stars: farming",
         (-6.0, -16.0, w + 12.0, H + 19.0),
         size,
         &css,
@@ -1369,7 +1369,9 @@ mod tests {
             }
         }
         assert!(render("nope", None).is_none());
-        assert_eq!(path("aura"), "unique/aura.svg");
+        assert_eq!(path("farming"), "unique/farming.svg");
+        // the old name still draws it
+        assert_eq!(render("aura.svg", None), render("farming", None));
     }
 
     #[test]
