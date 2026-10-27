@@ -19,7 +19,6 @@ tests|none (yet)|lightgrey
 coverage|100%|brightgreen
 coverage|90%|green
 coverage|80%|yellowgreen
-coverage|69%|yellow
 coverage|it depends|orange
 lint|clean|brightgreen
 types|checked|blue

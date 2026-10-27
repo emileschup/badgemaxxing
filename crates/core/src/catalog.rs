@@ -304,11 +304,11 @@ mod tests {
     #[test]
     fn the_original_catalog_plus_the_tech_stack() {
         let c = Catalog::get();
-        // the 318 badges ported from the JS catalog, the one-field tech stack badges,
+        // the 317 badges left from the JS catalog, the one-field tech stack badges,
         // and the newer Maxxing ones: 14 badges and every unique badge
         assert_eq!(
             c.badges.len(),
-            318 + c.count_in("techstack") + 14 + crate::unique::BADGES.len()
+            317 + c.count_in("techstack") + 14 + crate::unique::BADGES.len()
         );
         // every unique badge is in the gallery once
         for e in &crate::unique::BADGES {
@@ -320,7 +320,7 @@ mod tests {
             );
         }
         assert!(c.count_in("techstack") >= 60);
-        assert_eq!(c.count_in("status"), 31);
+        assert_eq!(c.count_in("status"), 30);
         assert_eq!(c.count_in("stack"), 47);
         assert_eq!(c.count_in(COMMUNITY_ID), 1);
     }

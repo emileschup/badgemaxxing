@@ -12,6 +12,12 @@
 ![coverage: 150%](https://badgemaxxing.com/badge/v1/coverage-150%25-brightgreen.svg)
 ![spaghetti: al dente](https://badgemaxxing.com/badge/v1/spaghetti-al_dente-d29922.svg?emoji=%F0%9F%8D%9D)
 ![git blame: not me](https://badgemaxxing.com/badge/v1/git_blame-not_me-6e7781.svg)
+![runs on: the edge](https://badgemaxxing.com/badge/v1/runs_on-the_edge-f38020.svg)
+![CI: green](https://badgemaxxing.com/badge/v1/CI-green-brightgreen.svg)
+![works in: prod (unconfirmed)](https://badgemaxxing.com/badge/v1/works_in-prod_%28unconfirmed%29-d29922.svg)
+![tokens: well spent (allegedly)](https://badgemaxxing.com/badge/v1/tokens-well_spent_%28allegedly%29-d29922.svg)
+![tokens: maxxed](https://badgemaxxing.com/badge/v1/tokens-maxxed-8250df.svg?emoji=%F0%9F%AA%99&anim=burning,ants)
+![tokens: maxxed](https://badgemaxxing.com/badge/v1/tokens-maxxed-8250df.svg?emoji=%F0%9F%AA%99&anim=marquee,burnout,lava&compact=1) 
 
 <h1 align="center">
 <a href="https://badgemaxxing.com">
@@ -19,19 +25,19 @@
 </a>
 </h1>
 
-## ✏️ Make one
+## Make one
 Write the label and the message, pick the colors, then pile on the animations: fire, glitch, neon, a waving hand, a disco ball, a cat peeking over the top… **78 of them, and they all stack.** Add a brand logo or an animated emoji, copy the Markdown, paste it in your README. The badge lives entirely in its link, so there's nothing to upload.
 
-## 🔍 How maxxed is your README?
+## How maxxed is your README?
 Paste any public GitHub repo and get the verdict. ranked from **NPC README** all the way up to **Ascended**, with suggestions for what's missing. Reach a new level and you unlock its badge, plus a few secret trophies along the way.
 
-## 🖼️ The gallery
+## The gallery
 
 400+ ready-made badges, one click to copy: status, licenses, tech stacks, contributing, AI, and the **Maxxing** family.
 
 And the **unique** ones, with effects no link can stack.
 <p align="center">
-  <img src="https://badgemaxxing.com/unique/aura.svg" alt="aura: farming">
+  <img src="https://badgemaxxing.com/unique/farming.svg" alt="stars: farming">
   <img src="https://badgemaxxing.com/unique/blackhole.svg" alt="README: black hole">
   <img src="https://badgemaxxing.com/unique/shatter.svg" alt="prod: shattered">
   <img src="https://badgemaxxing.com/unique/keyboard.svg" alt="cat: on keyboard">
