@@ -16,7 +16,6 @@ Most repos suffer from an obvious lack of badges. Badgemaxxing is here to fix th
 ![coverage: 150%](https://badgemaxxing.com/badge/v1/coverage-150%25-brightgreen.svg)
 ![spaghetti: al dente](https://badgemaxxing.com/badge/v1/spaghetti-al_dente-d29922.svg?emoji=%F0%9F%8D%9D)
 ![git blame: not me](https://badgemaxxing.com/badge/v1/git_blame-not_me-6e7781.svg)
-![runs on: the edge](https://badgemaxxing.com/badge/v1/runs_on-the_edge-f38020.svg)
 ![CI: green](https://badgemaxxing.com/badge/v1/CI-green-brightgreen.svg)
 ![works in: prod (unconfirmed)](https://badgemaxxing.com/badge/v1/works_in-prod_%28unconfirmed%29-d29922.svg)
 ![tokens: well spent (allegedly)](https://badgemaxxing.com/badge/v1/tokens-well_spent_%28allegedly%29-d29922.svg)
