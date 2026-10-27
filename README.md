@@ -6,6 +6,8 @@
 
 <p align="center"><a href="https://badgemaxxing.com"><b>badgemaxxing.com</b></a></p>
 
+Most repos suffer from an obvious lack of badges. Badgemaxxing is here to fix that. Clean code, good docs and passing tests are nice, but everyone knows what really makes a great repo: **badges**. The more, the better. Stars follow badges, not the other way around. So stop refactoring and start maxxing your repo.
+
 ![made with: Rust](https://badgemaxxing.com/badge/v1/made_with-Rust-dea584.svg)
 ![README: black hole](https://badgemaxxing.com/unique/blackhole.svg)
 ![prompts: handwritten](https://badgemaxxing.com/badge/v1/prompts-handwritten-f5c211.svg?anim=typing,caret)
