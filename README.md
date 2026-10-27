@@ -41,7 +41,7 @@ Paste any public GitHub repo and get the verdict. ranked from **NPC README** all
 And the **unique** ones, with effects no link can stack.
 <p align="center">
   <img src="https://badgemaxxing.com/unique/farming.svg" alt="stars: farming">
-  <img src="https://badgemaxxing.com/unique/grass.svg" alt="Touch grass">
+  <img src="https://badgemaxxing.com/unique/grass.svg" alt="touch grass">
   <img src="https://badgemaxxing.com/unique/shatter.svg" alt="prod: shattered">
   <img src="https://badgemaxxing.com/unique/keyboard.svg" alt="cat: on keyboard">
 </p>
