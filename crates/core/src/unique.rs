@@ -21,7 +21,7 @@ pub struct Unique {
     draw: fn(Option<u16>) -> String,
 }
 
-pub const BADGES: [Unique; 17] = [
+pub const BADGES: [Unique; 18] = [
     Unique {
         slug: "aura",
         label: "aura",
@@ -140,6 +140,13 @@ pub const BADGES: [Unique; 17] = [
         message: "constellation",
         color: "#0b1437",
         draw: stargazers,
+    },
+    Unique {
+        slug: "prompt",
+        label: "prompt",
+        message: "handwritten",
+        color: "#fdf6e3",
+        draw: handwritten_prompt,
     },
 ];
 
@@ -1276,6 +1283,43 @@ fn stargazers(size: Option<u16>) -> String {
         &css,
         &body,
     )
+}
+
+/// "prompt | handwritten": on a strip of notebook paper, a hand writes the message
+/// out in cursive, left to right; the ink fades and it writes it again.
+fn handwritten_prompt(size: Option<u16>) -> String {
+    let (label, message) = ("prompt", "handwritten");
+    let lw = (width(label) + 12.0).round();
+    // cursive runs a little wider than Verdana; room for the hand at the end too
+    let tw = (width(message) * 1.02).round();
+    let mw = tw + 24.0;
+    let w = lw + mw;
+    let x0 = lw + 9.0;
+    let css = format!(
+        "@keyframes wr{{0%,6%{{transform:scaleX(0)}}62%,90%{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}\
+.wr{{transform-box:fill-box;transform-origin:0 0;animation:wr 6s linear infinite}}\
+@keyframes hn{{0%,6%{{transform:translateX(0);opacity:1}}62%{{transform:translateX({tw}px);opacity:1}}70%,90%{{transform:translateX({tw}px);opacity:0}}96%,100%{{transform:translateX(0);opacity:0}}}}\
+.hn{{animation:hn 6s linear infinite}}\
+@keyframes bb{{0%,100%{{transform:translate(0,0) rotate(0)}}50%{{transform:translate(.4px,-1.2px) rotate(-6deg)}}}}\
+.bb{{transform-box:fill-box;transform-origin:20% 90%;animation:bb .28s ease-in-out infinite}}\
+@keyframes ik{{0%,88%{{opacity:1}}96%,100%{{opacity:0}}}}.ik{{animation:ik 6s ease-in infinite}}{REDUCED}",
+        tw = num(tw),
+    );
+    let body = format!(
+        "<defs><clipPath id=\"wc\"><rect class=\"wr\" x=\"{}\" y=\"0\" width=\"{}\" height=\"{H}\"/></clipPath></defs>\
+{}{}\
+<g clip-path=\"url(#tc)\"><path d=\"M{lw},15.5 h{mw}\" stroke=\"#9ec5f0\" stroke-width=\".6\"/><path d=\"M{},0 v{H}\" stroke=\"#f2a7a7\" stroke-width=\".7\"/></g>\
+<g class=\"ik\" clip-path=\"url(#wc)\"><text x=\"{}\" y=\"14.6\" font-family=\"'Segoe Script','Bradley Hand','Snell Roundhand','Comic Sans MS',cursive\" font-style=\"italic\" font-size=\"11.5\" fill=\"#1f3a93\">{message}</text></g>\
+<g class=\"hn\"><g class=\"bb\"><text x=\"{}\" y=\"16\" font-size=\"10\">✍️</text></g></g>",
+        num(x0 - 1.0),
+        num(tw + 3.0),
+        backdrop(lw, mw, "#555555", "#fdf6e3", ""),
+        text(lw / 2.0, label, "#ffffff"),
+        num(lw + 5.0),
+        num(x0),
+        num(x0 - 2.0),
+    );
+    svg("prompt: handwritten", (0.0, 0.0, w, H), size, &css, &body)
 }
 
 #[cfg(test)]

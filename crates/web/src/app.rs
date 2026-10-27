@@ -1413,7 +1413,9 @@ fn show_report(app: &Shared, whose: &str, r: &readme::Report) -> Result<(), JsVa
     }
 
     // what's missing, from the gallery
-    let suggestions = r.suggestions(a.catalog);
+    // a fresh handful of Maxxing badges every time
+    let seed = (js_sys::Math::random() * 9_007_199_254_740_991.0) as u64;
+    let suggestions = r.suggestions(a.catalog, seed);
     let suggest = by_id(doc, "check-suggest");
     suggest.set_inner_html("");
     for b in &suggestions {

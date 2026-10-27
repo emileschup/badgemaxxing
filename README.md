@@ -4,36 +4,32 @@
   </a>
 </h1>
 
+![made with: Rust](https://badgemaxxing.com/badge/v1/made_with-Rust-dea584.svg)
+![README: black hole](https://badgemaxxing.com/unique/blackhole.svg)
+![prompts: handwritten](https://badgemaxxing.com/badge/v1/prompts-handwritten-f5c211.svg?anim=typing,caret)
+![vulnerabilities: 0](https://badgemaxxing.com/badge/v1/vulnerabilities-0-brightgreen.svg)
+![license: MIT](https://badgemaxxing.com/badge/v1/license-MIT-0969da.svg)
+![coverage: 150%](https://badgemaxxing.com/badge/v1/coverage-150%25-brightgreen.svg)
+![spaghetti: al dente](https://badgemaxxing.com/badge/v1/spaghetti-al_dente-d29922.svg?emoji=%F0%9F%8D%9D)
+![git blame: not me](https://badgemaxxing.com/badge/v1/git_blame-not_me-6e7781.svg)
 
-<p align="center">
-  <b>The biggest issue in most repos is the obvious lack of badges.</b> badgemaxxing fixes that.
-</p>
-
-<p align="center">
-  <a href="https://badgemaxxing.com"><b>badgemaxxing.com</b></a>
-</p>
+<h1 align="center">
+<a href="https://badgemaxxing.com">
+  <img src="https://badgemaxxing.com/unique/stars.svg" alt="badgemaxxing">
+</a>
+</h1>
 
 ## ✏️ Make one
-
 Write the label and the message, pick the colors, then pile on the animations: fire, glitch, neon, a waving hand, a disco ball, a cat peeking over the top… **78 of them, and they all stack.** Add a brand logo or an animated emoji, copy the Markdown, paste it in your README. The badge lives entirely in its link, so there's nothing to upload.
+
 ## 🔍 How maxxed is your README?
-
-Paste any public GitHub repo and get the verdict: every badge in its README counted and scored, ranked from **NPC README** all the way up to **Ascended**, with suggestions for what's missing. Reach a new level and you unlock its badge, plus a few secret trophies along the way.
-
-<p align="center">
-  <img src="https://badgemaxxing.com/badge/v1/README-NPC-6e7781.svg" alt="README: NPC">
-  →
-  <img src="https://badgemaxxing.com/badge/v1/README-maxxed_out-f0b429.svg?anim=gold,shine,sparkle" alt="README: maxxed out">
-  →
-  <img src="https://badgemaxxing.com/badge/v1/README-ascended-8250df.svg?style=for-the-badge&anim=aura,rgb" alt="README: ascended">
-</p>
+Paste any public GitHub repo and get the verdict. ranked from **NPC README** all the way up to **Ascended**, with suggestions for what's missing. Reach a new level and you unlock its badge, plus a few secret trophies along the way.
 
 ## 🖼️ The gallery
 
-400+ ready-made badges, one click to copy: status, licenses, tech stacks, contributing, AI, and the **Maxxing** family (`works on my machine`, `bugs | features`, `rewrite in rust | pending`…).
+400+ ready-made badges, one click to copy: status, licenses, tech stacks, contributing, AI, and the **Maxxing** family.
 
 And the **unique** ones, with effects no link can stack.
-
 <p align="center">
   <img src="https://badgemaxxing.com/unique/aura.svg" alt="aura: farming">
   <img src="https://badgemaxxing.com/unique/blackhole.svg" alt="README: black hole">

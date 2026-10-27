@@ -139,6 +139,9 @@ fn level_badge(path: &str) -> Option<usize> {
     levels::level_by_token(token)
 }
 
+/// How many random Maxxing badges the check suggests.
+pub const MAXXING_PICKS: usize = 3;
+
 /// The badgemaxxing logo (`/badgemaxxing.svg`).
 pub const LOGO_POINTS: usize = 10;
 /// An achievement trophy.
@@ -315,10 +318,12 @@ impl Report {
         counts
     }
 
-    /// Gallery badges for the kinds this README doesn't have yet (at most four).
-    pub fn suggestions<'a>(&self, catalog: &'a Catalog) -> Vec<&'a Badge> {
+    /// Gallery badges for the kinds this README doesn't have yet, then a few Maxxing
+    /// badges picked at random from `seed`. (No coverage or release badges: those
+    /// should show live numbers, which a gallery badge can't.)
+    pub fn suggestions<'a>(&self, catalog: &'a Catalog, seed: u64) -> Vec<&'a Badge> {
         // (words that show a README already has this kind, the gallery badge to suggest)
-        const KINDS: [(&[&str], (&str, &str)); 6] = [
+        const KINDS: [(&[&str], (&str, &str)); 4] = [
             (&["license", "/l/"], ("license", "MIT")),
             (
                 &[
@@ -332,25 +337,37 @@ impl Report {
                 ],
                 ("build", "passing"),
             ),
-            (&["coverage", "codecov", "coveralls"], ("coverage", "100%")),
             (&["pr", "pull", "contribut"], ("PRs", "welcome")),
             (
                 &["maintain", "commit-activity", "last-commit"],
                 ("maintained", "yes"),
             ),
-            (&["release", "version", "/v/", "tag"], ("release", "latest")),
         ];
         let urls: Vec<String> = self
             .badges
             .iter()
             .map(|(u, _)| u.to_ascii_lowercase())
             .collect();
-        KINDS
+        let mut out: Vec<&Badge> = KINDS
             .iter()
             .filter(|(words, _)| !urls.iter().any(|u| words.iter().any(|w| u.contains(w))))
             .filter_map(|(_, (label, message))| catalog.find(label, message))
-            .take(4)
-            .collect()
+            .collect();
+        // and some fun: Maxxing badges, a different handful each time
+        let mut pool: Vec<&Badge> = catalog
+            .badges
+            .iter()
+            .filter(|b| b.category == "maxxing")
+            .collect();
+        let mut s = seed | 1;
+        for _ in 0..MAXXING_PICKS.min(pool.len()) {
+            // xorshift: plenty for picking badges
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            out.push(pool.swap_remove((s % pool.len() as u64) as usize));
+        }
+        out
     }
 }
 
@@ -438,26 +455,57 @@ mod tests {
         );
         assert_eq!(r.points(Catalog::get()), Some(3));
         assert_eq!(r.level(Catalog::get()), 1);
-        // it has a license, a build and a version badge: suggest the rest
+        // it has a license, a build and a version badge: suggest the rest, then the fun
         let c = Catalog::get();
-        let suggested: Vec<String> = r
-            .suggestions(c)
+        let suggested = r.suggestions(c, 42);
+        let plain: Vec<String> = suggested
             .iter()
+            .take(2)
             .map(|b| format!("{} {}", b.label, b.message))
             .collect();
-        assert_eq!(
-            suggested,
-            vec!["coverage 100%", "PRs welcome", "maintained yes"]
+        assert_eq!(plain, vec!["PRs welcome", "maintained yes"]);
+        assert_eq!(suggested.len(), 2 + MAXXING_PICKS);
+        let fun = &suggested[2..];
+        assert!(fun.iter().all(|b| b.category == "maxxing"));
+        // three different ones, and another seed picks others
+        assert!(fun
+            .iter()
+            .enumerate()
+            .all(|(i, b)| fun[..i].iter().all(|x| !std::ptr::eq(*x, *b))));
+        assert_ne!(
+            r.suggestions(c, 42)
+                .iter()
+                .map(|b| &b.message)
+                .collect::<Vec<_>>(),
+            r.suggestions(c, 7)
+                .iter()
+                .map(|b| &b.message)
+                .collect::<Vec<_>>()
         );
+        // the same seed, the same picks
+        assert_eq!(
+            r.suggestions(c, 42)
+                .iter()
+                .map(|b| &b.message)
+                .collect::<Vec<_>>(),
+            suggested.iter().map(|b| &b.message).collect::<Vec<_>>()
+        );
+        // coverage and release badges are never suggested: they should be live
+        for seed in 0..50 {
+            assert!(Report::from_html("<p>hi</p>")
+                .suggestions(c, seed)
+                .iter()
+                .all(|b| b.label != "coverage" && b.label != "release"));
+        }
         // shields.io's short license path counts as a license badge (from sharkdp/bat)
         let bat = Report::from_html(
             r#"<img data-canonical-src="https://img.shields.io/crates/l/bat.svg" src="x">"#,
         );
-        assert!(!bat.suggestions(c).iter().any(|b| b.label == "license"));
-        // an empty README gets four
+        assert!(!bat.suggestions(c, 1).iter().any(|b| b.label == "license"));
+        // an empty README gets all four kinds, and the fun
         let empty = Report::from_html("<p>hello</p>");
         assert_eq!((empty.points(c), empty.level(c)), (Some(0), 0));
-        assert_eq!(empty.suggestions(c).len(), 4);
+        assert_eq!(empty.suggestions(c, 1).len(), 4 + MAXXING_PICKS);
     }
 
     #[test]

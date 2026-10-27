@@ -426,6 +426,7 @@ context window|full|#cf222e
 code|AI assisted|#6639ba|🤖
 no AI|was harmed|#2da44e
 vibe|coded|#bf3989|✨
+!prompt
 
 ## personal | About me | #0e8a7d
 status|open to work|brightgreen|💼
