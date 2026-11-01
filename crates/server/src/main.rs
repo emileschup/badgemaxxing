@@ -10,6 +10,11 @@ async fn main() {
         .and_then(|p| p.parse().ok())
         .unwrap_or(8787);
     let static_dir = env::var("STATIC_DIR").unwrap_or_else(|_| "dist".into());
+    // where links in /llms.txt and the .json form of badges point
+    let public_url = env::var("PUBLIC_URL")
+        .ok()
+        .filter(|u| !u.trim().is_empty())
+        .unwrap_or_else(|| badgemaxxing_server::DEFAULT_PUBLIC_URL.into());
 
     if !Path::new(&static_dir).is_dir() {
         eprintln!(
@@ -27,10 +32,13 @@ async fn main() {
     });
     println!("badgemaxxing listening on http://{addr} (static: {static_dir})");
 
-    axum::serve(listener, badgemaxxing_server::app(static_dir))
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .expect("server error");
+    axum::serve(
+        listener,
+        badgemaxxing_server::app_with_url(&static_dir, &public_url),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+    .expect("server error");
 }
 
 async fn shutdown_signal() {

@@ -35,7 +35,9 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo xtask web                            # wasm must compile (CI does this too)
 ```
 
-Env vars: `PORT` (8787), `HOST` (0.0.0.0), `STATIC_DIR` (dist). Docker: `docker build -t badgemaxxing . && docker run -p 8787:8787 badgemaxxing`.
+Env vars: `PORT` (8787), `HOST` (0.0.0.0), `STATIC_DIR` (dist), `PUBLIC_URL` (https://badgemaxxing.com/, the root written into links in `/llms.txt` and `.json` badges).
+
+**AI agents (hidden from users):** `/llms.txt` (URL format, every animation, logo, color) and `/llms-full.txt` (+ the whole gallery with links) are generated from the renderer's own tables in `core/src/ai.rs`, so they can't drift. Any badge link with `.json` instead of `.svg` returns what it means plus its canonical link and Markdown. The only trace on the page is a `<link rel="alternate">` in `<head>`. Docker: `docker build -t badgemaxxing . && docker run -p 8787:8787 badgemaxxing`.
 
 ## What's been verified
 

@@ -306,3 +306,50 @@ async fn badges_are_compressed_for_browsers_that_ask() {
     assert!(res.headers().get(header::CONTENT_ENCODING).is_none());
     assert!(text(res).await.starts_with("<svg"));
 }
+
+#[tokio::test]
+async fn llms_txt_documents_the_url_format() {
+    for path in ["/llms.txt", "/llms-full.txt"] {
+        let res = get(path).await;
+        assert_eq!(res.status(), StatusCode::OK, "{path}");
+        assert!(header_of(&res, header::CONTENT_TYPE).starts_with("text/plain"));
+        let body = text(res).await;
+        assert!(body.starts_with("# badgemaxxing"));
+        assert!(body.contains("https://badgemaxxing.com/badge/v1/"));
+    }
+}
+
+#[tokio::test]
+async fn public_url_goes_into_the_docs() {
+    let res = badgemaxxing_server::app_with_url(static_dir(), "http://localhost:8787")
+        .oneshot(Request::get("/llms.txt").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert!(text(res).await.contains("http://localhost:8787/badge/v1/"));
+}
+
+#[tokio::test]
+async fn json_form_describes_a_badge() {
+    for uri in [
+        "/badge/v1/build-passing-brightgreen.json?anim=fire",
+        "/badge/v1.json?label=build&message=passing&color=brightgreen&anim=fire",
+        "/badge.json?label=build&message=passing&color=brightgreen&anim=fire",
+    ] {
+        let res = get(uri).await;
+        assert_eq!(res.status(), StatusCode::OK, "{uri}");
+        assert!(header_of(&res, header::CONTENT_TYPE).starts_with("application/json"));
+        assert_eq!(header_of(&res, header::ACCESS_CONTROL_ALLOW_ORIGIN), "*");
+        let body = text(res).await;
+        assert!(
+            body.contains(r#""url":"https://badgemaxxing.com/badge/v1/build-passing-brightgreen.svg?anim=fire""#),
+            "{uri}: {body}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn json_form_errors_are_json() {
+    let res = get("/badge/v1.json?label=x").await;
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(text(res).await, r#"{"error":"message required"}"#);
+}
