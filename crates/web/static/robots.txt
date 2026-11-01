@@ -1,0 +1,3 @@
+# AI agents: https://badgemaxxing.com/llms.txt explains how to make and read badges.
+User-agent: *
+Allow: /

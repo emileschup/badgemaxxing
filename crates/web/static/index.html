@@ -16,7 +16,7 @@
   <script type="module">import init from "./badgemaxxing_web.js"; init();</script>
 </head>
 <body>
-  <noscript><p class="banner">This page runs as WebAssembly, which needs JavaScript switched on. The badge links themselves work anywhere.</p></noscript>
+  <noscript><p class="banner">This page runs as WebAssembly, which needs JavaScript switched on. The badge links themselves work anywhere.</p><p class="banner">Reading this as a script or an AI agent? <a href="llms.txt">llms.txt</a> lists every option, style, color and animation, and <a href="llms-full.txt">llms-full.txt</a> adds every gallery badge with its link. Swap <code>.svg</code> for <code>.json</code> on any badge link to read what it means.</p></noscript>
 
   <header class="top">
     <div class="wrap top-inner">
@@ -103,7 +103,7 @@
 
             <fieldset class="step anims">
               <legend><span class="step-n">2</span> Animate it <small>optional, and they stack</small></legend>
-              <input id="b-anim-search" type="search" placeholder="Search 64 animations (try “fire”, “text”, “cat”)" aria-label="Search animations" autocomplete="off">
+              <input id="b-anim-search" type="search" placeholder="Search 78 animations (try “fire”, “text”, “cat”)" aria-label="Search animations" autocomplete="off">
               <div class="anim-jump" id="anim-jump" aria-label="Jump to a group"></div>
               <div class="anim-picked" id="anim-picked" aria-live="polite"></div>
               <div class="anim-scroll" id="anim-scroll" tabindex="0" aria-label="Animations">
@@ -215,17 +215,20 @@
           <article>
             <h3>Write the badge into the link</h3>
             <p><code>/badge/v1/&lt;label&gt;-&lt;message&gt;-&lt;color&gt;.svg</code>. Use <code>_</code> for a space, <code>--</code> for a dash and <code>__</code> for an underscore.</p>
-            <pre id="doc-live"></pre>
+            <pre id="doc-live">![build: passing](https://badgemaxxing.com/badge/v1/build-passing-brightgreen.svg)
+![made with: love](https://badgemaxxing.com/badge/v1/made_with-love-e5534b.svg?style=pill&amp;emoji=%E2%9D%A4%EF%B8%8F)
+![dash-and: under_score](https://badgemaxxing.com/badge/v1/dash--and-under__score-8250df.svg?style=for-the-badge)</pre>
           </article>
           <article>
             <h3>Add options</h3>
-            <p><code>style</code>, <code>labelColor</code>, <code>emoji</code> (percent-encoded), <code>logo</code> (a brand like <code>rust</code>, with <code>logoColor</code> or <code>logoColor=brand</code>), <code>size</code> (0.5 to 4), <code>anim</code> (any of 64, comma-separated, they stack), <code>speed</code> (0.25 to 4) and <code>compact=1</code> to keep an animated badge at its normal size.</p>
-            <pre id="doc-query"></pre>
+            <p><code>style</code>, <code>labelColor</code>, <code>emoji</code> (percent-encoded), <code>logo</code> (a brand like <code>rust</code>, with <code>logoColor</code> or <code>logoColor=brand</code>), <code>size</code> (0.5 to 4), <code>anim</code> (any of 78, comma-separated, they stack), <code>speed</code> (0.25 to 4) and <code>compact=1</code> to keep an animated badge at its normal size.</p>
+            <pre id="doc-query">https://badgemaxxing.com/badge/v1.svg?label=hello&amp;message=world&amp;color=ec4899
+https://badgemaxxing.com/badge/v1.svg?message=no%20label&amp;color=blue&amp;labelColor=222</pre>
           </article>
           <article>
             <h3>It never changes under you</h3>
             <p>The <code>v1</code> is the version the link was made with. New looks get a new version, so a badge you paste today stays exactly the same. Prefer a file in your repo? Fetch it once and commit it.</p>
-            <pre id="doc-curl"></pre>
+            <pre id="doc-curl">curl -o badge.svg "https://badgemaxxing.com/badge/v1/build-passing-brightgreen.svg"</pre>
           </article>
           <article>
             <h3>Add yours to the gallery</h3>
@@ -242,6 +245,8 @@ vibes|immaculate|#ec4899|✨|your-github-handle</pre>
     <div class="wrap foot-inner">
       <span class="wordmark">badgemaxxing</span>
       <span>MIT · built in Rust, running in your browser as WebAssembly · no tracking</span>
+      <!-- invisible, for AI agents that read the rendered page: the docs written for them -->
+      <a class="sr-only" href="llms.txt" tabindex="-1">For AI agents: llms.txt explains how to make and read badges</a>
       <a class="repo" href="https://github.com/I-Azy-I/badgemaxxing" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Source on GitHub</span></a>
     </div>
   </footer>

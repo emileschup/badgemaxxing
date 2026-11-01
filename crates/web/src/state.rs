@@ -741,4 +741,30 @@ mod tests {
             "curl -o badge.svg \"https://x.test/badge/v1/build-passing-brightgreen.svg\""
         ));
     }
+
+    /// The docs and the counts are written into index.html too, for anything that reads
+    /// the page without running it (AI agents, crawlers, no-JS). They must match what the
+    /// wasm writes over them.
+    #[test]
+    fn static_page_matches_what_the_wasm_writes() {
+        let html = include_str!("../static/index.html");
+        let base = "https://badgemaxxing.com/";
+        let esc = |s: String| {
+            s.replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;")
+        };
+        for (id, text) in [
+            ("doc-live", doc_live(base)),
+            ("doc-query", doc_query(base)),
+            ("doc-curl", doc_curl(base)),
+        ] {
+            let want = format!("<pre id=\"{id}\">{}</pre>", esc(text));
+            assert!(html.contains(&want), "index.html should have:\n{want}");
+        }
+        let n = Anim::ALL.len();
+        assert!(html.contains(&format!("Search {n} animations")));
+        assert!(html.contains(&format!("any of {n},")));
+        assert!(html.contains("href=\"llms.txt\""));
+    }
 }
